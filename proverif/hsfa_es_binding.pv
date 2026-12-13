@@ -1,0 +1,66 @@
+(* ============================================================================
+   HSFA-ES - binding of an authenticated session to a network ingress.
+   ProVerif 2.04/2.05.  Run:  proverif hsfa_es_binding.pv
+   The attacker controls the channel AND the ingress label attached to every
+   frame (MAC/IP spoofing, ARP manipulation, a compromised access point).
+   ADM carries the device's claim of its ingress label under HMAC(K_D);
+   REBIND carries the new label under HMAC(K_e).  The edge binds a session to
+   the observed label only if it equals the authenticated claim.
+   EdgeNC is the same edge without the claim check (sanity: must fail).
+   ============================================================================ *)
+
+free c: channel.
+
+type key.
+
+fun hmac(key, bitstring): bitstring.
+
+free kd: key [private].        (* registration key K_D shared by device and edge *)
+free ke: key [private].        (* current epoch key K_e of the admitted session *)
+const pid: bitstring.
+const tadm: bitstring.
+const trb: bitstring.
+
+event DevClaims(bitstring, bitstring).        (* device, ingress label it claims at admission *)
+event DevRebinds(bitstring, bitstring).       (* device, new label it claims when roaming *)
+event EdgeBinds(bitstring, bitstring).
+event EdgeRebinds(bitstring, bitstring).
+event EdgeBindsNoCheck(bitstring, bitstring).
+
+query p: bitstring, l: bitstring; event(EdgeBinds(p, l)) ==> event(DevClaims(p, l)).
+query p: bitstring, l: bitstring; event(EdgeRebinds(p, l)) ==> event(DevRebinds(p, l)).
+query p: bitstring, l: bitstring; event(EdgeBindsNoCheck(p, l)) ==> event(DevClaims(p, l)).   (* expected FALSE *)
+
+let Dev =
+    new l: bitstring;
+    out(c, l);
+    new nd: bitstring;
+    event DevClaims(pid, l);
+    out(c, (pid, nd, l, hmac(kd, (tadm, pid, nd, l)))).
+
+let DevRoam =
+    new l2: bitstring;
+    out(c, l2);
+    new sq: bitstring;
+    event DevRebinds(pid, l2);
+    out(c, (pid, sq, l2, hmac(ke, (trb, pid, sq, l2)))).
+
+let Edge =
+    in(c, (lobs: bitstring, p: bitstring, nd: bitstring, lc: bitstring, mu: bitstring));
+    if mu = hmac(kd, (tadm, p, nd, lc)) then
+    if lc = lobs then
+    event EdgeBinds(p, lobs).
+
+let EdgeRb =
+    in(c, (lobs: bitstring, p: bitstring, sq: bitstring, lc: bitstring, mu: bitstring));
+    if mu = hmac(ke, (trb, p, sq, lc)) then
+    if lc = lobs then
+    event EdgeRebinds(p, lobs).
+
+let EdgeNC =
+    in(c, (lobs: bitstring, p: bitstring, nd: bitstring, lc: bitstring, mu: bitstring));
+    if mu = hmac(kd, (tadm, p, nd, lc)) then
+    event EdgeBindsNoCheck(p, lobs).
+
+process
+    (!Dev) | (!DevRoam) | (!Edge) | (!EdgeRb) | (!EdgeNC)

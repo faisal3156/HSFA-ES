@@ -1,0 +1,189 @@
+{
+ "availability": {
+  "stays": 40336,
+  "rows": 1552210,
+  "stays_with_Resp": 40265,
+  "stays_with_O2Sat": 40318,
+  "stays_with_SBP": 40054,
+  "stays_with_HR": 40331,
+  "stays_with_all_four_ever": 39974,
+  "rows_with_all_four_measured": 0.7751824817518248,
+  "median_stay_share_of_hours_with_all_four": 0.8461538461538461,
+  "rows_with_all_four_after_carry_forward": 0.9517926053820037
+ },
+ "operating_curve": [
+  {
+   "threshold": 3,
+   "red_flag": true,
+   "sens_12h": 0.8656207366984994,
+   "sens_ci": [
+    0.8519355388813097,
+    0.877575034106412
+   ],
+   "alarms_per_patient_day": 2.5668415712422092,
+   "alert_hours_frac": 0.3521991225414087,
+   "non_septic_stays_without_alarm": 0.09825152390118708,
+   "onset_ppv": 0.022754867197835055,
+   "deployed": false
+  },
+  {
+   "threshold": 3,
+   "red_flag": false,
+   "sens_12h": 0.8656207366984994,
+   "sens_ci": [
+    0.8519355388813097,
+    0.877575034106412
+   ],
+   "alarms_per_patient_day": 2.5668415712422092,
+   "alert_hours_frac": 0.3521991225414087,
+   "non_septic_stays_without_alarm": 0.09825152390118708,
+   "onset_ppv": 0.022754867197835055,
+   "deployed": false
+  },
+  {
+   "threshold": 4,
+   "red_flag": true,
+   "sens_12h": 0.7881991814461119,
+   "sens_ci": [
+    0.7701057298772169,
+    0.803206002728513
+   ],
+   "alarms_per_patient_day": 2.149494129583998,
+   "alert_hours_frac": 0.25584231515065614,
+   "non_septic_stays_without_alarm": 0.16559726232488503,
+   "onset_ppv": 0.02535424522911667,
+   "deployed": false
+  },
+  {
+   "threshold": 4,
+   "red_flag": false,
+   "sens_12h": 0.7179399727148704,
+   "sens_ci": [
+    0.6998465211459755,
+    0.7343195770804911
+   ],
+   "alarms_per_patient_day": 1.7994781852442383,
+   "alert_hours_frac": 0.20341899614098607,
+   "non_septic_stays_without_alarm": 0.2582878836488076,
+   "onset_ppv": 0.028373889597930912,
+   "deployed": false
+  },
+  {
+   "threshold": 5,
+   "red_flag": true,
+   "sens_12h": 0.740450204638472,
+   "sens_ci": [
+    0.7254263301500682,
+    0.7561476807639836
+   ],
+   "alarms_per_patient_day": 1.9001536454558632,
+   "alert_hours_frac": 0.20923586370400912,
+   "non_septic_stays_without_alarm": 0.20660891883221044,
+   "onset_ppv": 0.026824413266125148,
+   "deployed": true
+  },
+  {
+   "threshold": 5,
+   "red_flag": false,
+   "sens_12h": 0.5402455661664393,
+   "sens_ci": [
+    0.5245395634379263,
+    0.561400068212824
+   ],
+   "alarms_per_patient_day": 1.1091346571966951,
+   "alert_hours_frac": 0.1086496028243601,
+   "non_septic_stays_without_alarm": 0.45265212276761846,
+   "onset_ppv": 0.034210879785090666,
+   "deployed": false
+  },
+  {
+   "threshold": 6,
+   "red_flag": true,
+   "sens_12h": 0.7233969986357435,
+   "sens_ci": [
+    0.7087141882673942,
+    0.7397680763983628
+   ],
+   "alarms_per_patient_day": 1.8121061023336715,
+   "alert_hours_frac": 0.19232771338929655,
+   "non_septic_stays_without_alarm": 0.22013688375574803,
+   "onset_ppv": 0.027639477771714036,
+   "deployed": false
+  },
+  {
+   "threshold": 6,
+   "red_flag": false,
+   "sens_12h": 0.3693724420190996,
+   "sens_ci": [
+    0.3519611186903138,
+    0.3857520463847203
+   ],
+   "alarms_per_patient_day": 0.6061574141179882,
+   "alert_hours_frac": 0.0530153780738431,
+   "non_septic_stays_without_alarm": 0.6457330766762913,
+   "onset_ppv": 0.04081337985801949,
+   "deployed": false
+  },
+  {
+   "threshold": 7,
+   "red_flag": true,
+   "sens_12h": 0.7141882673942701,
+   "sens_ci": [
+    0.6995139836289223,
+    0.7305678717598908
+   ],
+   "alarms_per_patient_day": 1.7894767357588057,
+   "alert_hours_frac": 0.18733547651413146,
+   "non_septic_stays_without_alarm": 0.22326489145545936,
+   "onset_ppv": 0.027665901945789786,
+   "deployed": false
+  },
+  {
+   "threshold": 7,
+   "red_flag": false,
+   "sens_12h": 0.21930422919508868,
+   "sens_ci": [
+    0.2046299454297408,
+    0.23159106412005456
+   ],
+   "alarms_per_patient_day": 0.2803710682707639,
+   "alert_hours_frac": 0.023011705890311235,
+   "non_septic_stays_without_alarm": 0.8056892310982783,
+   "onset_ppv": 0.04913221676870921,
+   "deployed": false
+  },
+  {
+   "threshold": 8,
+   "red_flag": true,
+   "sens_12h": 0.713506139154161,
+   "sens_ci": [
+    0.6981582537517054,
+    0.7292036152796726
+   ],
+   "alarms_per_patient_day": 1.7857544571677055,
+   "alert_hours_frac": 0.18638328576674548,
+   "non_septic_stays_without_alarm": 0.2235589776494492,
+   "onset_ppv": 0.02765526284420074,
+   "deployed": false
+  },
+  {
+   "threshold": 8,
+   "red_flag": false,
+   "sens_12h": 0.11255115961800818,
+   "sens_ci": [
+    0.10060538881309686,
+    0.12415586630286495
+   ],
+   "alarms_per_patient_day": 0.11426003768662125,
+   "alert_hours_frac": 0.009281604937476243,
+   "non_septic_stays_without_alarm": 0.9059458881403059,
+   "onset_ppv": 0.05633118853951682,
+   "deployed": false
+  }
+ ],
+ "fixed_burden": {
+  "sens_at_0.5_alarms_per_day": 0.3204727455837689,
+  "sens_at_1.0_alarms_per_day": 0.5031699726190983,
+  "sens_at_2.0_alarms_per_day": 0.7565308350610092
+ }
+}

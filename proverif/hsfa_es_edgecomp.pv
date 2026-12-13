@@ -1,0 +1,59 @@
+(* ============================================================================
+   HSFA-ES - compromised edge fog (T1 insider).  ProVerif 2.04/2.05.
+   The edge's long-term keys (its Ed25519 signing key and every device's K_D)
+   are given to the attacker.  (1) Sanity: the attacker can then make the core
+   accept an alert the honest edge never issued.  (2) Device attestations to
+   the core are MACed under K_T3, which the edge never holds, so the core only
+   accepts attestations that the device produced; the core therefore detects
+   dropped (missing / contradicting attestation) and fabricated alerts.
+   ============================================================================ *)
+
+free c: channel.
+
+type key.
+type sskey.
+type spkey.
+
+fun hmac(key, bitstring): bitstring.
+fun spk(sskey): spkey.
+fun sign(sskey, bitstring): bitstring.
+reduc forall sk: sskey, m: bitstring; checksign(spk(sk), sign(sk, m), m) = true.
+
+event DevAttests(bitstring, bitstring, bitstring).       (* pid, window, summary *)
+event CoreAcceptsAttest(bitstring, bitstring, bitstring).
+event EdgeIssuesAlert(bitstring).
+event CoreAcceptsAlert(bitstring).
+
+const pidA: bitstring.
+const tagatt: bitstring.
+
+query p: bitstring, w: bitstring, x: bitstring;
+      event(CoreAcceptsAttest(p, w, x)) ==> event(DevAttests(p, w, x)).      (* expected TRUE *)
+query b: bitstring; event(CoreAcceptsAlert(b)) ==> event(EdgeIssuesAlert(b)).  (* expected FALSE: edge key compromised *)
+
+let Device(pid: bitstring, kt: key) =
+    new w: bitstring;
+    new x: bitstring;
+    event DevAttests(pid, w, x);
+    out(c, (pid, w, x, hmac(kt, (tagatt, pid, w, x)))).
+
+let Edge(essk: sskey) =
+    new b: bitstring;
+    event EdgeIssuesAlert(b);
+    out(c, (b, sign(essk, b))).
+
+let Core(pid: bitstring, kt: key, epk: spkey) =
+    (in(c, (=pid, w: bitstring, x: bitstring, mu: bitstring));
+     if mu = hmac(kt, (tagatt, pid, w, x)) then
+     event CoreAcceptsAttest(pid, w, x))
+    |
+    (in(c, (b: bitstring, sg: bitstring));
+     if checksign(epk, sg, b) = true then
+     event CoreAcceptsAlert(b)).
+
+process
+    new kt: key;
+    new kd: key;
+    new essk: sskey;
+    out(c, kd); out(c, essk);          (* the compromised edge: K_D and its signing key are known *)
+    ( (!Device(pidA, kt)) | (!Edge(essk)) | (!Core(pidA, kt, spk(essk))) )

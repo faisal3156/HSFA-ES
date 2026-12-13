@@ -1,0 +1,238 @@
+{
+ "coverage": {
+  "rows": 1552210,
+  "rows_with_FiO2": 129365,
+  "rows_supplemental_O2_measured": 127347,
+  "stays_with_any_FiO2": 17809
+ },
+ "rows": [
+  {
+   "policy": "NEWS2-4 (as deployed; sanity check)",
+   "set": "A",
+   "septic_stays": 1790,
+   "non_septic_stays": 18546,
+   "sens_12h": 0.7558659217877095,
+   "sens_12h_ci": [
+    0.7365782122905028,
+    0.7759776536312849
+   ],
+   "lead_h_median": 10.0,
+   "alarms_per_patient_day": 2.110560947740317,
+   "alarms_per_patient_day_ci": [
+    2.087867335856522,
+    2.1348262262096735
+   ],
+   "stays_without_alarm_non_septic": 0.16450986735684248,
+   "alert_hours_frac": 0.2266142758616326
+  },
+  {
+   "policy": "NEWS2-4 (as deployed; sanity check)",
+   "set": "B",
+   "septic_stays": 1142,
+   "non_septic_stays": 18858,
+   "sens_12h": 0.7162872154115587,
+   "sens_12h_ci": [
+    0.691768826619965,
+    0.7408493870402802
+   ],
+   "lead_h_median": 9.0,
+   "alarms_per_patient_day": 1.6925630877015156,
+   "alarms_per_patient_day_ci": [
+    1.6739337379047872,
+    1.712887985328798
+   ],
+   "stays_without_alarm_non_septic": 0.24801145402481706,
+   "alert_hours_frac": 0.19121385310927236
+  },
+  {
+   "policy": "NEWS2-4 (as deployed; sanity check)",
+   "set": "A+B",
+   "septic_stays": 2932,
+   "non_septic_stays": 37404,
+   "sens_12h": 0.740450204638472,
+   "sens_12h_ci": [
+    0.7240791268758526,
+    0.7557980900409277
+   ],
+   "lead_h_median": 10.0,
+   "alarms_per_patient_day": 1.9001536454558632,
+   "alarms_per_patient_day_ci": [
+    1.8831489260698717,
+    1.9162465022144564
+   ],
+   "stays_without_alarm_non_septic": 0.20660891883221044,
+   "alert_hours_frac": 0.20923586370400912
+  },
+  {
+   "policy": "NEWS2-4 + supplemental O2 (measured hours)",
+   "set": "A",
+   "septic_stays": 1790,
+   "non_septic_stays": 18546,
+   "sens_12h": 0.8122905027932961,
+   "sens_12h_ci": [
+    0.7935614525139665,
+    0.8301675977653631
+   ],
+   "lead_h_median": 10.0,
+   "alarms_per_patient_day": 2.310651133672187,
+   "alarms_per_patient_day_ci": [
+    2.2892621766994075,
+    2.337774053509699
+   ],
+   "stays_without_alarm_non_septic": 0.1458535533268629,
+   "alert_hours_frac": 0.2467518333618066
+  },
+  {
+   "policy": "NEWS2-4 + supplemental O2 (measured hours)",
+   "set": "B",
+   "septic_stays": 1142,
+   "non_septic_stays": 18858,
+   "sens_12h": 0.7311733800350263,
+   "sens_12h_ci": [
+    0.7066549912434326,
+    0.7544001751313485
+   ],
+   "lead_h_median": 9.0,
+   "alarms_per_patient_day": 1.7201378160504153,
+   "alarms_per_patient_day_ci": [
+    1.6984582410441744,
+    1.740870806837839
+   ],
+   "stays_without_alarm_non_septic": 0.24504189203521054,
+   "alert_hours_frac": 0.19368237324391893
+  },
+  {
+   "policy": "NEWS2-4 + supplemental O2 (measured hours)",
+   "set": "A+B",
+   "septic_stays": 2932,
+   "non_septic_stays": 37404,
+   "sens_12h": 0.7806957708049114,
+   "sens_12h_ci": [
+    0.7661920190995908,
+    0.7955576398362891
+   ],
+   "lead_h_median": 10.0,
+   "alarms_per_patient_day": 2.013404841281345,
+   "alarms_per_patient_day_ci": [
+    1.9966488938165334,
+    2.031196253613273
+   ],
+   "stays_without_alarm_non_septic": 0.1958614051973051,
+   "alert_hours_frac": 0.2206995187506845
+  },
+  {
+   "policy": "NEWS2-4 + supplemental O2 (carried forward)",
+   "set": "A",
+   "septic_stays": 1790,
+   "non_septic_stays": 18546,
+   "sens_12h": 0.8430167597765363,
+   "sens_12h_ci": [
+    0.8265223463687151,
+    0.8597765363128491
+   ],
+   "lead_h_median": 11.0,
+   "alarms_per_patient_day": 2.4808311115197204,
+   "alarms_per_patient_day_ci": [
+    2.4590223098394097,
+    2.5036636358247977
+   ],
+   "stays_without_alarm_non_septic": 0.12040332147093713,
+   "alert_hours_frac": 0.31647336484374505
+  },
+  {
+   "policy": "NEWS2-4 + supplemental O2 (carried forward)",
+   "set": "B",
+   "septic_stays": 1142,
+   "non_septic_stays": 18858,
+   "sens_12h": 0.7714535901926445,
+   "sens_12h_ci": [
+    0.7447241681260945,
+    0.7955560420315236
+   ],
+   "lead_h_median": 10.0,
+   "alarms_per_patient_day": 1.8389717644111503,
+   "alarms_per_patient_day_ci": [
+    1.8185437069525974,
+    1.861297533227939
+   ],
+   "stays_without_alarm_non_septic": 0.2309895004772511,
+   "alert_hours_frac": 0.22955531204272994
+  },
+  {
+   "policy": "NEWS2-4 + supplemental O2 (carried forward)",
+   "set": "A+B",
+   "septic_stays": 2932,
+   "non_septic_stays": 37404,
+   "sens_12h": 0.815143246930423,
+   "sens_12h_ci": [
+    0.8008015006821283,
+    0.8303291268758527
+   ],
+   "lead_h_median": 10.0,
+   "alarms_per_patient_day": 2.157738802725033,
+   "alarms_per_patient_day_ci": [
+    2.1412494052306457,
+    2.1761236399627633
+   ],
+   "stays_without_alarm_non_septic": 0.17615763019997865,
+   "alert_hours_frac": 0.2738044465632872
+  },
+  {
+   "policy": "NEWS2-5 + supplemental O2 (carried forward)",
+   "set": "A",
+   "septic_stays": 1790,
+   "non_septic_stays": 18546,
+   "sens_12h": 0.8687150837988827,
+   "sens_12h_ci": [
+    0.8547486033519553,
+    0.8840921787709497
+   ],
+   "lead_h_median": 11.0,
+   "alarms_per_patient_day": 2.538199871288039,
+   "alarms_per_patient_day_ci": [
+    2.515128061299043,
+    2.559961276035514
+   ],
+   "stays_without_alarm_non_septic": 0.11053596462849136,
+   "alert_hours_frac": 0.3385268566149719
+  },
+  {
+   "policy": "NEWS2-5 + supplemental O2 (carried forward)",
+   "set": "B",
+   "septic_stays": 1142,
+   "non_septic_stays": 18858,
+   "sens_12h": 0.8029772329246935,
+   "sens_12h_ci": [
+    0.7810858143607706,
+    0.8244527145359019
+   ],
+   "lead_h_median": 10.0,
+   "alarms_per_patient_day": 1.8805757405165078,
+   "alarms_per_patient_day_ci": [
+    1.858198982993529,
+    1.9018935861160593
+   ],
+   "stays_without_alarm_non_septic": 0.22160356347438748,
+   "alert_hours_frac": 0.2438598678469019
+  },
+  {
+   "policy": "NEWS2-5 + supplemental O2 (carried forward)",
+   "set": "A+B",
+   "septic_stays": 2932,
+   "non_septic_stays": 37404,
+   "sens_12h": 0.8431105047748977,
+   "sens_12h_ci": [
+    0.8299710095497954,
+    0.8555678717598908
+   ],
+   "lead_h_median": 11.0,
+   "alarms_per_patient_day": 2.2071720539208584,
+   "alarms_per_patient_day_ci": [
+    2.189490788803513,
+    2.224544455137634
+   ],
+   "stays_without_alarm_non_septic": 0.16653299112394393,
+   "alert_hours_frac": 0.29205391023121874
+  }
+ ]
+}

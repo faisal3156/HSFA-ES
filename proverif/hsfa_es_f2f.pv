@@ -1,0 +1,134 @@
+(* ============================================================================
+   HSFA-ES - fog-to-fog authentication.  ProVerif 2.04/2.05.
+   Run:   proverif hsfa_es_f2f.pv
+   Three-message signed-ephemeral-KEM handshake between two certified fog
+   nodes (initiator I at tier 1, responder R at tier 2):
+     M1  I -> R : cert_I, ek (fresh DHKEM(X25519) key), n_I
+     M2  R -> I : cert_R, ct = Encaps(ek, ss), n_R, Sig_R(R, th), HMAC_kc(R, th)
+     M3  I -> R : Sig_I(I, th), HMAC_kc(I, th)
+   th = H(M1, M2 body), kc = KDF_c(ss, th), ks = KDF_s(ss, th).
+   Certificates are Ed25519 signatures of the hospital TA over
+   (fog id, tier, public key).  An insider fog node C holds a valid
+   certificate and its key is known to the attacker.  In phase 1 (after all
+   sessions) the long-term keys of I and R and the TA key are leaked, which
+   tests forward secrecy of the session keys.
+   ============================================================================ *)
+
+free c: channel.
+
+type key.
+type kemsk.
+type kempk.
+type sskey.
+type spkey.
+
+(* ---------------- KEM (IND-CCA abstraction of DHKEM(X25519)) ---------------- *)
+fun kpk(kemsk): kempk.
+fun kemct(kempk, key): bitstring.
+reduc forall sk: kemsk, ss: key; decaps(sk, kemct(kpk(sk), ss)) = ss.
+
+(* ---------------- hash / MAC / KDF ---------------- *)
+fun h(bitstring): bitstring.
+fun hmac(key, bitstring): bitstring.
+fun kdfc(key, bitstring): key.
+fun kdfs(key, bitstring): key.
+
+(* ---------------- AEAD on the fog hop ---------------- *)
+fun aenc(key, bitstring): bitstring.
+reduc forall k: key, m: bitstring; adec(k, aenc(k, m)) = m.
+
+(* ---------------- signatures (EUF-CMA abstraction of Ed25519) ---------------- *)
+fun spk(sskey): spkey.
+fun sign(sskey, bitstring): bitstring.
+reduc forall sk: sskey, m: bitstring; checksign(spk(sk), sign(sk, m), m) = true.
+
+(* ---------------- names, secrets, events ---------------- *)
+const idI: bitstring.
+const idR: bitstring.
+const idC: bitstring.
+const tier1: bitstring.
+const tier2: bitstring.
+const tagR: bitstring.
+const tagI: bitstring.
+
+free secretI: bitstring [private].     (* sent by I on a session with R *)
+free secretR: bitstring [private].     (* sent by R on a session with I *)
+free secretC: bitstring [private].     (* sent by I on a session with the insider C (sanity) *)
+
+event IRunning(bitstring, bitstring, key).     (* initiator id, responder id, session key *)
+event ICommit(bitstring, bitstring, key).
+event RRunning(bitstring, bitstring, key).
+event RCommit(bitstring, bitstring, key).
+
+(* ---------------- security queries ---------------- *)
+query attacker(secretI) phase 1.               (* session-key secrecy and forward secrecy: checked after the keys leak *)
+query attacker(secretR) phase 1.
+query x: bitstring, y: bitstring, k: key;
+      inj-event(RCommit(x, y, k)) ==> inj-event(IRunning(x, y, k)).     (* R authenticates I, agreement on ks *)
+query x: bitstring, y: bitstring, k: key;
+      inj-event(ICommit(x, y, k)) ==> inj-event(RRunning(x, y, k)).     (* I authenticates R, agreement on ks *)
+query attacker(secretC).                       (* expected FALSE: a session with the insider is reachable *)
+
+(* ---------------- processes ---------------- *)
+let Ini(myid: bitstring, certI: bitstring, skI: sskey, tpk: spkey) =
+    new dk: kemsk;
+    new nI: bitstring;
+    let m1 = (certI, kpk(dk), nI) in
+    out(c, m1);
+    in(c, (certR: bitstring, ct: bitstring, nR: bitstring, sR: bitstring, tR: bitstring));
+    let (idr: bitstring, tr: bitstring, pkr: spkey, sc: bitstring) = certR in
+    if tr = tier2 then
+    if checksign(tpk, sc, (idr, tr, pkr)) = true then
+    let th = h((m1, (certR, ct, nR))) in
+    if checksign(pkr, sR, (tagR, th)) = true then
+    let ss = decaps(dk, ct) in
+    let kc = kdfc(ss, th) in
+    let ks = kdfs(ss, th) in
+    if tR = hmac(kc, (tagR, th)) then
+    event IRunning(myid, idr, ks);
+    out(c, (sign(skI, (tagI, th)), hmac(kc, (tagI, th))));
+    if idr = idR then
+        (event ICommit(myid, idr, ks);
+         out(c, aenc(ks, secretI)))
+    else if idr = idC then
+        out(c, aenc(ks, secretC)).
+
+let Rsp(myid: bitstring, certR: bitstring, skR: sskey, tpk: spkey) =
+    in(c, m1: bitstring);
+    let (certI: bitstring, ek: kempk, nI: bitstring) = m1 in
+    let (idi: bitstring, ti: bitstring, pki: spkey, sc: bitstring) = certI in
+    if ti = tier1 then
+    if checksign(tpk, sc, (idi, ti, pki)) = true then
+    new ss: key;
+    new nR: bitstring;
+    let ct = kemct(ek, ss) in
+    let th = h((m1, (certR, ct, nR))) in
+    let kc = kdfc(ss, th) in
+    let ks = kdfs(ss, th) in
+    event RRunning(idi, myid, ks);
+    out(c, (certR, ct, nR, sign(skR, (tagR, th)), hmac(kc, (tagR, th))));
+    in(c, (sI: bitstring, tI: bitstring));
+    if checksign(pki, sI, (tagI, th)) = true then
+    if tI = hmac(kc, (tagI, th)) then
+    if idi = idI then
+        (event RCommit(idi, myid, ks);
+         out(c, aenc(ks, secretR))).
+
+process
+    new tsk: sskey;
+    new skI: sskey;
+    new skR: sskey;
+    new skC: sskey;
+    let tpk = spk(tsk) in
+    let certI = (idI, tier1, spk(skI), sign(tsk, (idI, tier1, spk(skI)))) in
+    let certR = (idR, tier2, spk(skR), sign(tsk, (idR, tier2, spk(skR)))) in
+    out(c, tpk);
+    out(c, certI);
+    out(c, certR);
+    (* insider fog node C: valid certificates for both tiers, key known to the attacker *)
+    out(c, skC);
+    out(c, (idC, tier1, spk(skC), sign(tsk, (idC, tier1, spk(skC)))));
+    out(c, (idC, tier2, spk(skC), sign(tsk, (idC, tier2, spk(skC)))));
+    ( (!Ini(idI, certI, skI, tpk))
+    | (!Rsp(idR, certR, skR, tpk))
+    | (phase 1; out(c, (skI, skR, tsk))) )

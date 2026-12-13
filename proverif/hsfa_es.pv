@@ -1,0 +1,161 @@
+(* ============================================================================
+   HSFA-ES - symbolic model for ProVerif (tested syntax: ProVerif 2.04/2.05)
+   Run:   proverif hsfa_es.pv
+   Covers: (0) self-healing re-key (post-compromise security),
+   (1) device admission to the edge fog (DHKEM(X25519) encapsulation to the
+   edge's certified static key + HMAC under the registration key K_D),
+   (2) epoch-keyed readings (AEAD bound to PID|epoch|seq) with a one-way key
+   ratchet, (3) Ed25519-signed alerts edge -> core, (4) Ed25519-signed
+   revocation deltas core -> edge.  Dolev-Yao attacker on all public channels.
+   ============================================================================ *)
+
+free c: channel.
+
+type key.
+type kemsk.
+type kempk.
+type sskey.
+type spkey.
+
+(* ---------------- KEM (IND-CCA abstraction of DHKEM(X25519)) ---------------- *)
+fun kpk(kemsk): kempk.
+fun kemct(kempk, key): bitstring.
+reduc forall sk: kemsk, ss: key; decaps(sk, kemct(kpk(sk), ss)) = ss.
+
+(* ---------------- MAC / KDF / ratchet ---------------- *)
+fun hmac(key, bitstring): bitstring.
+fun kdf(key, key, bitstring): key.          (* HKDF(ss || K_D, info) *)
+fun next(key): key.                         (* K_{e+1} = HKDF(K_e, "epoch"), one-way *)
+fun heal(key, key): key.                    (* self-healing: K_{e+1} = HKDF(K_e || ss_new, "heal") *)
+
+(* ---------------- AEAD (AES-256-GCM) ---------------- *)
+fun aenc(key, bitstring, bitstring): bitstring.
+reduc forall k: key, ad: bitstring, m: bitstring; adec(k, ad, aenc(k, ad, m)) = m.
+
+(* ---------------- signatures (EUF-CMA abstraction of Ed25519) ---------------- *)
+fun spk(sskey): spkey.
+fun sign(sskey, bitstring): bitstring.
+reduc forall sk: sskey, m: bitstring; checksign(spk(sk), sign(sk, m), m) = true.
+
+(* ---------------- secrets and events ---------------- *)
+free reading0: bitstring [private].        (* a reading of epoch 0 *)
+free reading1: bitstring [private].        (* a reading of epoch 1 *)
+free reading2: bitstring [private].        (* a reading sent after the self-healing re-key *)
+free alertbody: bitstring [private].
+
+event DevSends(bitstring, bitstring, bitstring).        (* pid, epoch tag, reading *)
+event EdgeAccepts(bitstring, bitstring, bitstring).
+event DevAdmitted(bitstring, key).
+event EdgeAdmitted(bitstring, key).
+event EdgeIssuesAlert(bitstring, bitstring).
+event CoreAcceptsAlert(bitstring, bitstring).
+event CoreIssuesRev(bitstring).
+event EdgeAppliesRev(bitstring).
+
+const e0: bitstring.
+const e1: bitstring.
+const e2: bitstring.
+const tagheal: bitstring.
+const pidA: bitstring.
+const eidF: bitstring.
+const tagack: bitstring.
+const tagsess: bitstring.
+
+(* ---------------- security queries ---------------- *)
+query attacker(reading0).                                   (* confidentiality + forward secrecy (k1 leaked) *)
+query attacker(reading1).                                   (* expected FALSE: current epoch key is leaked *)
+query pid: bitstring, m: bitstring;
+      event(EdgeAccepts(pid, e0, m)) ==> event(DevSends(pid, e0, m)).            (* data-origin authenticity, epoch 0 *)
+query pid: bitstring, m: bitstring;
+      event(EdgeAccepts(pid, e1, m)) ==> event(DevSends(pid, e1, m)).            (* expected FALSE: epoch-1 key leaked *)
+query pid: bitstring, k: key; event(DevAdmitted(pid, k)) ==> event(EdgeAdmitted(pid, k)).   (* edge authentication + key agreement *)
+query eid: bitstring, m: bitstring; event(CoreAcceptsAlert(eid, m)) ==> event(EdgeIssuesAlert(eid, m)).
+query l: bitstring; event(EdgeAppliesRev(l)) ==> event(CoreIssuesRev(l)).
+query attacker(reading2).                                   (* post-compromise security: secret again after the heal *)
+query pid: bitstring, m: bitstring;
+      event(EdgeAccepts(pid, e2, m)) ==> event(DevSends(pid, e2, m)).            (* origin authenticity restored after the heal *)
+
+(* ---------------- processes ---------------- *)
+let Device(pid: bitstring, kd: key, ekF: kempk) =
+    new nd: bitstring;
+    new ss: key;
+    let ct = kemct(ekF, ss) in
+    let body = (pid, nd, ct) in
+    out(c, (body, hmac(kd, body)));
+    in(c, (nf: bitstring, tau: bitstring));
+    let k0 = kdf(ss, kd, (tagsess, nd, nf)) in
+    if tau = hmac(k0, (tagack, nd, nf)) then
+    event DevAdmitted(pid, k0);
+    (* epoch 0 reading *)
+    event DevSends(pid, e0, reading0);
+    out(c, ((pid, e0), aenc(k0, (pid, e0), reading0)));
+    (* ratchet: k0 is erased, k1 = next(k0) *)
+    let k1 = next(k0) in
+    event DevSends(pid, e1, reading1);
+    out(c, ((pid, e1), aenc(k1, (pid, e1), reading1)));
+    (* compromise of the session state: the current epoch key leaks (K_D does not) *)
+    out(c, k1);
+    (* self-healing re-key: fresh KEM encapsulation to the edge, authenticated under K_D *)
+    new ss2: key;
+    let ct2 = kemct(ekF, ss2) in
+    out(c, ((pid, e1, ct2), hmac(kd, (tagheal, pid, e1, ct2))));
+    let k2 = heal(k1, ss2) in
+    event DevSends(pid, e2, reading2);
+    out(c, ((pid, e2), aenc(k2, (pid, e2), reading2))).
+
+let Edge(eid: bitstring, dkF: kemsk, ssk: sskey, pid: bitstring, kd: key, corepk: spkey) =
+    in(c, ((=pid, nd: bitstring, ct: bitstring), mu: bitstring));
+    if mu = hmac(kd, (pid, nd, ct)) then
+    let ss = decaps(dkF, ct) in
+    new nf: bitstring;
+    let k0 = kdf(ss, kd, (tagsess, nd, nf)) in
+    event EdgeAdmitted(pid, k0);
+    out(c, (nf, hmac(k0, (tagack, nd, nf))));
+    (
+      (in(c, ((=pid, =e0), x0: bitstring));
+       let m0 = adec(k0, (pid, e0), x0) in
+       event EdgeAccepts(pid, e0, m0);
+       (* escalation: signed alert to the core fog *)
+       event EdgeIssuesAlert(eid, alertbody);
+       out(c, (eid, aenc(k0, (eid, e0), alertbody), sign(ssk, (eid, alertbody)))))
+    |
+      (in(c, ((=pid, =e1), x1: bitstring));
+       let m1 = adec(next(k0), (pid, e1), x1) in
+       event EdgeAccepts(pid, e1, m1))
+    |
+      (in(c, ((=pid, =e1, ct2: bitstring), mh: bitstring));
+       if mh = hmac(kd, (tagheal, pid, e1, ct2)) then
+       let ss2 = decaps(dkF, ct2) in
+       let k2 = heal(next(k0), ss2) in
+       in(c, ((=pid, =e2), x2: bitstring));
+       let m2 = adec(k2, (pid, e2), x2) in
+       event EdgeAccepts(pid, e2, m2))
+    |
+      (in(c, (l: bitstring, sg: bitstring));
+       if checksign(corepk, sg, l) = true then
+       event EdgeAppliesRev(l))
+    ).
+
+(* the core fog receives the alert over the authenticated F2F hop (key kh); it verifies the edge signature *)
+let Core(eid: bitstring, epk: spkey, csk: sskey, kh: key) =
+    (in(c, (=eid, ab: bitstring, sg: bitstring));
+     (* the body travels in clear here (worst case: hop compromised); the signature must still hold *)
+     in(c, body: bitstring);
+     if checksign(epk, sg, (eid, body)) = true then
+     event CoreAcceptsAlert(eid, body))
+    |
+    (new l: bitstring;
+     event CoreIssuesRev(l);
+     out(c, (l, sign(csk, l)))).
+
+process
+    new dkF: kemsk;
+    new kd: key;
+    new essk: sskey;
+    new cssk: sskey;
+    new kh: key;
+    let ekF = kpk(dkF) in
+    out(c, ekF); out(c, spk(essk)); out(c, spk(cssk));
+    ( (!Device(pidA, kd, ekF))
+    | (!Edge(eidF, dkF, essk, pidA, kd, spk(cssk)))
+    | (!Core(eidF, spk(essk), cssk, kh)) )

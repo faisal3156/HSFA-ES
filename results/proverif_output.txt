@@ -1,0 +1,1208 @@
+==== hsfa_es.pv
+Process 0 (that is, the initial process):
+{1}new dkF: kemsk;
+{2}new kd: key;
+{3}new essk: sskey;
+{4}new cssk: sskey;
+{5}new kh: key;
+{6}let ekF: kempk = kpk(dkF) in
+{7}out(c, ekF);
+{8}out(c, spk(essk));
+{9}out(c, spk(cssk));
+(
+    {10}!
+    {11}let pid: bitstring = pidA in
+    {12}let kd_1: key = kd in
+    {13}new nd: bitstring;
+    {14}new ss: key;
+    {15}let ct: bitstring = kemct(ekF,ss) in
+    {16}let body: bitstring = (pid,nd,ct) in
+    {17}out(c, (body,hmac(kd_1,body)));
+    {18}in(c, (nf: bitstring,tau: bitstring));
+    {19}let k0: key = kdf(ss,kd_1,(tagsess,nd,nf)) in
+    {20}if (tau = hmac(k0,(tagack,nd,nf))) then
+    {21}event DevAdmitted(pid,k0);
+    {22}event DevSends(pid,e0,reading0);
+    {23}out(c, ((pid,e0),aenc(k0,(pid,e0),reading0)));
+    {24}let k1: key = next(k0) in
+    {25}event DevSends(pid,e1,reading1);
+    {26}out(c, ((pid,e1),aenc(k1,(pid,e1),reading1)));
+    {27}out(c, k1);
+    {28}new ss2: key;
+    {29}let ct2: bitstring = kemct(ekF,ss2) in
+    {30}out(c, ((pid,e1,ct2),hmac(kd_1,(tagheal,pid,e1,ct2))));
+    {31}let k2: key = heal(k1,ss2) in
+    {32}event DevSends(pid,e2,reading2);
+    {33}out(c, ((pid,e2),aenc(k2,(pid,e2),reading2)))
+) | (
+    {34}!
+    {35}let eid: bitstring = eidF in
+    {36}let dkF_1: kemsk = dkF in
+    {37}let ssk: sskey = essk in
+    {38}let pid_1: bitstring = pidA in
+    {39}let kd_2: key = kd in
+    {40}let corepk: spkey = spk(cssk) in
+    {41}in(c, ((=pid_1,nd_1: bitstring,ct_1: bitstring),mu: bitstring));
+    {42}if (mu = hmac(kd_2,(pid_1,nd_1,ct_1))) then
+    {43}let ss_1: key = decaps(dkF_1,ct_1) in
+    {44}new nf_1: bitstring;
+    {45}let k0_1: key = kdf(ss_1,kd_2,(tagsess,nd_1,nf_1)) in
+    {46}event EdgeAdmitted(pid_1,k0_1);
+    {47}out(c, (nf_1,hmac(k0_1,(tagack,nd_1,nf_1))));
+    (
+        {48}in(c, ((=pid_1,=e0),x0: bitstring));
+        {49}let m0: bitstring = adec(k0_1,(pid_1,e0),x0) in
+        {50}event EdgeAccepts(pid_1,e0,m0);
+        {51}event EdgeIssuesAlert(eid,alertbody);
+        {52}out(c, (eid,aenc(k0_1,(eid,e0),alertbody),sign(ssk,(eid,alertbody))))
+    ) | (
+        {53}in(c, ((=pid_1,=e1),x1: bitstring));
+        {54}let m1: bitstring = adec(next(k0_1),(pid_1,e1),x1) in
+        {55}event EdgeAccepts(pid_1,e1,m1)
+    ) | (
+        {56}in(c, ((=pid_1,=e1,ct2_1: bitstring),mh: bitstring));
+        {57}if (mh = hmac(kd_2,(tagheal,pid_1,e1,ct2_1))) then
+        {58}let ss2_1: key = decaps(dkF_1,ct2_1) in
+        {59}let k2_1: key = heal(next(k0_1),ss2_1) in
+        {60}in(c, ((=pid_1,=e2),x2: bitstring));
+        {61}let m2: bitstring = adec(k2_1,(pid_1,e2),x2) in
+        {62}event EdgeAccepts(pid_1,e2,m2)
+    ) | (
+        {63}in(c, (l: bitstring,sg: bitstring));
+        {64}if (checksign(corepk,sg,l) = true) then
+        {65}event EdgeAppliesRev(l)
+    )
+) | (
+    {66}!
+    {67}let eid_1: bitstring = eidF in
+    {68}let epk: spkey = spk(essk) in
+    {69}let csk: sskey = cssk in
+    {70}let kh_1: key = kh in
+    (
+        {71}in(c, (=eid_1,ab: bitstring,sg_1: bitstring));
+        {72}in(c, body_1: bitstring);
+        {73}if (checksign(epk,sg_1,(eid_1,body_1)) = true) then
+        {74}event CoreAcceptsAlert(eid_1,body_1)
+    ) | (
+        {75}new l_1: bitstring;
+        {76}event CoreIssuesRev(l_1);
+        {77}out(c, (l_1,sign(csk,l_1)))
+    )
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new dkF: kemsk;
+{2}new kd: key;
+{3}new essk: sskey;
+{4}new cssk: sskey;
+{5}new kh: key;
+{6}let ekF: kempk = kpk(dkF) in
+{7}out(c, ekF);
+{8}out(c, spk(essk));
+{9}out(c, spk(cssk));
+(
+    {10}!
+    {13}new nd: bitstring;
+    {14}new ss: key;
+    {15}let ct: bitstring = kemct(ekF,ss) in
+    {11}let pid: bitstring = pidA in
+    {16}let body: bitstring = (pid,nd,ct) in
+    {12}let kd_1: key = kd in
+    {17}out(c, (body,hmac(kd_1,body)));
+    {18}in(c, (nf: bitstring,tau: bitstring));
+    {19}let k0: key = kdf(ss,kd_1,(tagsess,nd,nf)) in
+    {20}if (tau = hmac(k0,(tagack,nd,nf))) then
+    {21}event DevAdmitted(pid,k0);
+    {22}event DevSends(pid,e0,reading0);
+    {23}out(c, ((pid,e0),aenc(k0,(pid,e0),reading0)));
+    {25}event DevSends(pid,e1,reading1);
+    {24}let k1: key = next(k0) in
+    {26}out(c, ((pid,e1),aenc(k1,(pid,e1),reading1)));
+    {27}out(c, k1);
+    {28}new ss2: key;
+    {29}let ct2: bitstring = kemct(ekF,ss2) in
+    {30}out(c, ((pid,e1,ct2),hmac(kd_1,(tagheal,pid,e1,ct2))));
+    {32}event DevSends(pid,e2,reading2);
+    {31}let k2: key = heal(k1,ss2) in
+    {33}out(c, ((pid,e2),aenc(k2,(pid,e2),reading2)))
+) | (
+    {34}!
+    {38}let pid_1: bitstring = pidA in
+    {41}in(c, ((=pid_1,nd_1: bitstring,ct_1: bitstring),mu: bitstring));
+    {39}let kd_2: key = kd in
+    {42}if (mu = hmac(kd_2,(pid_1,nd_1,ct_1))) then
+    {36}let dkF_1: kemsk = dkF in
+    {43}let ss_1: key = decaps(dkF_1,ct_1) in
+    {44}new nf_1: bitstring;
+    {45}let k0_1: key = kdf(ss_1,kd_2,(tagsess,nd_1,nf_1)) in
+    {46}event EdgeAdmitted(pid_1,k0_1);
+    {47}out(c, (nf_1,hmac(k0_1,(tagack,nd_1,nf_1))));
+    (
+        {48}in(c, ((=pid_1,=e0),x0: bitstring));
+        {49}let m0: bitstring = adec(k0_1,(pid_1,e0),x0) in
+        {50}event EdgeAccepts(pid_1,e0,m0);
+        {35}let eid: bitstring = eidF in
+        {51}event EdgeIssuesAlert(eid,alertbody);
+        {37}let ssk: sskey = essk in
+        {52}out(c, (eid,aenc(k0_1,(eid,e0),alertbody),sign(ssk,(eid,alertbody))))
+    ) | (
+        {53}in(c, ((=pid_1,=e1),x1: bitstring));
+        {54}let m1: bitstring = adec(next(k0_1),(pid_1,e1),x1) in
+        {55}event EdgeAccepts(pid_1,e1,m1)
+    ) | (
+        {56}in(c, ((=pid_1,=e1,ct2_1: bitstring),mh: bitstring));
+        {57}if (mh = hmac(kd_2,(tagheal,pid_1,e1,ct2_1))) then
+        {58}let ss2_1: key = decaps(dkF_1,ct2_1) in
+        {60}in(c, ((=pid_1,=e2),x2: bitstring));
+        {59}let k2_1: key = heal(next(k0_1),ss2_1) in
+        {61}let m2: bitstring = adec(k2_1,(pid_1,e2),x2) in
+        {62}event EdgeAccepts(pid_1,e2,m2)
+    ) | (
+        {63}in(c, (l: bitstring,sg: bitstring));
+        {40}let corepk: spkey = spk(cssk) in
+        {64}if (checksign(corepk,sg,l) = true) then
+        {65}event EdgeAppliesRev(l)
+    )
+) | (
+    {66}!
+    (
+        {67}let eid_1: bitstring = eidF in
+        {71}in(c, (=eid_1,ab: bitstring,sg_1: bitstring));
+        {72}in(c, body_1: bitstring);
+        {68}let epk: spkey = spk(essk) in
+        {73}if (checksign(epk,sg_1,(eid_1,body_1)) = true) then
+        {74}event CoreAcceptsAlert(eid_1,body_1)
+    ) | (
+        {75}new l_1: bitstring;
+        {76}event CoreIssuesRev(l_1);
+        {69}let csk: sskey = cssk in
+        {77}out(c, (l_1,sign(csk,l_1)))
+    )
+)
+
+-- Query not attacker(reading0[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(reading0[])
+RESULT not attacker(reading0[]) is true.
+-- Query not attacker(reading1[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(reading1[])
+goal reachable: attacker(reading1[])
+
+Derivation:
+Abbreviations:
+ss_2 = ss[!1 = @sid]
+nd_2 = nd[!1 = @sid]
+nf_2 = nf_1[mu = hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2))),ct_1 = kemct(kpk(dkF[]),ss_2),nd_1 = nd_2,!1 = @sid_1]
+
+1. The message ((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2)))) may be sent to the attacker at output {17}.
+attacker(((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2))))).
+
+2. By 1, the attacker may know ((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2)))).
+Using the function 2-proj-2-tuple the attacker may obtain hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2))).
+attacker(hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2)))).
+
+3. By 1, the attacker may know ((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2)))).
+Using the function 1-proj-2-tuple the attacker may obtain (pidA,nd_2,kemct(kpk(dkF[]),ss_2)).
+attacker((pidA,nd_2,kemct(kpk(dkF[]),ss_2))).
+
+4. By 3, the attacker may know (pidA,nd_2,kemct(kpk(dkF[]),ss_2)).
+Using the function 3-proj-3-tuple the attacker may obtain kemct(kpk(dkF[]),ss_2).
+attacker(kemct(kpk(dkF[]),ss_2)).
+
+5. By 3, the attacker may know (pidA,nd_2,kemct(kpk(dkF[]),ss_2)).
+Using the function 2-proj-3-tuple the attacker may obtain nd_2.
+attacker(nd_2).
+
+6. Using the function pidA the attacker may obtain pidA.
+attacker(pidA).
+
+7. By 6, the attacker may know pidA.
+By 5, the attacker may know nd_2.
+By 4, the attacker may know kemct(kpk(dkF[]),ss_2).
+Using the function 3-tuple the attacker may obtain (pidA,nd_2,kemct(kpk(dkF[]),ss_2)).
+attacker((pidA,nd_2,kemct(kpk(dkF[]),ss_2))).
+
+8. By 7, the attacker may know (pidA,nd_2,kemct(kpk(dkF[]),ss_2)).
+By 2, the attacker may know hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2))).
+Using the function 2-tuple the attacker may obtain ((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2)))).
+attacker(((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2))))).
+
+9. The message ((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2)))) that the attacker may have by 8 may be received at input {41}.
+So the message (nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2))) may be sent to the attacker at output {47}.
+attacker((nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2)))).
+
+10. By 9, the attacker may know (nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2))).
+Using the function 2-proj-2-tuple the attacker may obtain hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2)).
+attacker(hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2))).
+
+11. By 9, the attacker may know (nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2))).
+Using the function 1-proj-2-tuple the attacker may obtain nf_2.
+attacker(nf_2).
+
+12. By 11, the attacker may know nf_2.
+By 10, the attacker may know hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2)).
+Using the function 2-tuple the attacker may obtain (nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2))).
+attacker((nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2)))).
+
+13. The message (nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2))) that the attacker may have by 12 may be received at input {18}.
+So the message ((pidA,e1),aenc(next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))),(pidA,e1),reading1[])) may be sent to the attacker at output {26}.
+attacker(((pidA,e1),aenc(next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))),(pidA,e1),reading1[]))).
+
+14. By 13, the attacker may know ((pidA,e1),aenc(next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))),(pidA,e1),reading1[])).
+Using the function 2-proj-2-tuple the attacker may obtain aenc(next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))),(pidA,e1),reading1[]).
+attacker(aenc(next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))),(pidA,e1),reading1[])).
+
+15. Using the function e1 the attacker may obtain e1.
+attacker(e1).
+
+16. By 6, the attacker may know pidA.
+By 15, the attacker may know e1.
+Using the function 2-tuple the attacker may obtain (pidA,e1).
+attacker((pidA,e1)).
+
+17. The message (nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2))) that the attacker may have by 12 may be received at input {18}.
+So the message next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))) may be sent to the attacker at output {27}.
+attacker(next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)))).
+
+18. By 17, the attacker may know next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))).
+By 16, the attacker may know (pidA,e1).
+By 14, the attacker may know aenc(next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))),(pidA,e1),reading1[]).
+Using the function adec the attacker may obtain reading1[].
+attacker(reading1[]).
+
+19. By 18, attacker(reading1[]).
+The goal is reached, represented in the following fact:
+attacker(reading1[]).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new dkF: kemsk creating dkF_2 at {1}
+
+new kd: key creating kd_3 at {2}
+
+new essk: sskey creating essk_1 at {3}
+
+new cssk: sskey creating cssk_1 at {4}
+
+new kh: key creating kh_2 at {5}
+
+out(c, ~M) with ~M = kpk(dkF_2) at {7}
+
+out(c, ~M_1) with ~M_1 = spk(essk_1) at {8}
+
+out(c, ~M_2) with ~M_2 = spk(cssk_1) at {9}
+
+new nd: bitstring creating nd_3 at {13} in copy a
+
+new ss: key creating ss_3 at {14} in copy a
+
+out(c, ((~M_3,~M_4,~M_5),~M_6)) with ~M_3 = pidA, ~M_4 = nd_3, ~M_5 = kemct(kpk(dkF_2),ss_3), ~M_6 = hmac(kd_3,(pidA,nd_3,kemct(kpk(dkF_2),ss_3))) at {17} in copy a
+
+in(c, ((pidA,~M_4,~M_5),~M_6)) with ~M_4 = nd_3, ~M_5 = kemct(kpk(dkF_2),ss_3), ~M_6 = hmac(kd_3,(pidA,nd_3,kemct(kpk(dkF_2),ss_3))) at {41} in copy a_1
+
+new nf_1: bitstring creating nf_3 at {44} in copy a_1
+
+event EdgeAdmitted(pidA,kdf(ss_3,kd_3,(tagsess,nd_3,nf_3))) at {46} in copy a_1
+
+out(c, (~M_7,~M_8)) with ~M_7 = nf_3, ~M_8 = hmac(kdf(ss_3,kd_3,(tagsess,nd_3,nf_3)),(tagack,nd_3,nf_3)) at {47} in copy a_1
+
+in(c, (~M_7,~M_8)) with ~M_7 = nf_3, ~M_8 = hmac(kdf(ss_3,kd_3,(tagsess,nd_3,nf_3)),(tagack,nd_3,nf_3)) at {18} in copy a
+
+event DevAdmitted(pidA,kdf(ss_3,kd_3,(tagsess,nd_3,nf_3))) at {21} in copy a
+
+event DevSends(pidA,e0,reading0) at {22} in copy a
+
+out(c, ((~M_9,~M_10),~M_11)) with ~M_9 = pidA, ~M_10 = e0, ~M_11 = aenc(kdf(ss_3,kd_3,(tagsess,nd_3,nf_3)),(pidA,e0),reading0) at {23} in copy a
+
+event DevSends(pidA,e1,reading1) at {25} in copy a
+
+out(c, ((~M_12,~M_13),~M_14)) with ~M_12 = pidA, ~M_13 = e1, ~M_14 = aenc(next(kdf(ss_3,kd_3,(tagsess,nd_3,nf_3))),(pidA,e1),reading1) at {26} in copy a
+
+out(c, ~M_15) with ~M_15 = next(kdf(ss_3,kd_3,(tagsess,nd_3,nf_3))) at {27} in copy a
+
+new ss2: key creating ss2_2 at {28} in copy a
+
+out(c, ((~M_16,~M_17,~M_18),~M_19)) with ~M_16 = pidA, ~M_17 = e1, ~M_18 = kemct(kpk(dkF_2),ss2_2), ~M_19 = hmac(kd_3,(tagheal,pidA,e1,kemct(kpk(dkF_2),ss2_2))) at {30} in copy a
+
+event DevSends(pidA,e2,reading2) at {32} in copy a
+
+out(c, ((~M_20,~M_21),~M_22)) with ~M_20 = pidA, ~M_21 = e2, ~M_22 = aenc(heal(next(kdf(ss_3,kd_3,(tagsess,nd_3,nf_3))),ss2_2),(pidA,e2),reading2) at {33} in copy a
+
+The attacker has the message adec(~M_15,(pidA,e1),~M_14) = reading1.
+A trace has been found.
+RESULT not attacker(reading1[]) is false.
+-- Query event(EdgeAccepts(pid_2,e0,m)) ==> event(DevSends(pid_2,e0,m)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(EdgeAccepts(pid_2,e0,m)) ==> event(DevSends(pid_2,e0,m))
+goal reachable: b-event(DevSends(pidA,e0,reading0[])) -> event(EdgeAccepts(pidA,e0,reading0[]))
+RESULT event(EdgeAccepts(pid_2,e0,m)) ==> event(DevSends(pid_2,e0,m)) is true.
+-- Query event(EdgeAccepts(pid_2,e1,m)) ==> event(DevSends(pid_2,e1,m)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(EdgeAccepts(pid_2,e1,m)) ==> event(DevSends(pid_2,e1,m))
+goal reachable: b-event(DevSends(pidA,e1,reading1[])) && b-event(DevSends(pidA,e0,reading0[])) && attacker(m) -> event(EdgeAccepts(pidA,e1,m))
+
+Derivation:
+Abbreviations:
+ss_2 = ss[!1 = @sid]
+nd_2 = nd[!1 = @sid]
+nf_2 = nf_1[mu = hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2))),ct_1 = kemct(kpk(dkF[]),ss_2),nd_1 = nd_2,!1 = @sid_1]
+
+1. The message ((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2)))) may be sent to the attacker at output {17}.
+attacker(((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2))))).
+
+2. By 1, the attacker may know ((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2)))).
+Using the function 2-proj-2-tuple the attacker may obtain hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2))).
+attacker(hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2)))).
+
+3. By 1, the attacker may know ((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2)))).
+Using the function 1-proj-2-tuple the attacker may obtain (pidA,nd_2,kemct(kpk(dkF[]),ss_2)).
+attacker((pidA,nd_2,kemct(kpk(dkF[]),ss_2))).
+
+4. By 3, the attacker may know (pidA,nd_2,kemct(kpk(dkF[]),ss_2)).
+Using the function 3-proj-3-tuple the attacker may obtain kemct(kpk(dkF[]),ss_2).
+attacker(kemct(kpk(dkF[]),ss_2)).
+
+5. By 3, the attacker may know (pidA,nd_2,kemct(kpk(dkF[]),ss_2)).
+Using the function 2-proj-3-tuple the attacker may obtain nd_2.
+attacker(nd_2).
+
+6. Using the function pidA the attacker may obtain pidA.
+attacker(pidA).
+
+7. By 6, the attacker may know pidA.
+By 5, the attacker may know nd_2.
+By 4, the attacker may know kemct(kpk(dkF[]),ss_2).
+Using the function 3-tuple the attacker may obtain (pidA,nd_2,kemct(kpk(dkF[]),ss_2)).
+attacker((pidA,nd_2,kemct(kpk(dkF[]),ss_2))).
+
+8. By 7, the attacker may know (pidA,nd_2,kemct(kpk(dkF[]),ss_2)).
+By 2, the attacker may know hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2))).
+Using the function 2-tuple the attacker may obtain ((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2)))).
+attacker(((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2))))).
+
+9. We assume as hypothesis that
+attacker(m).
+
+10. Using the function e1 the attacker may obtain e1.
+attacker(e1).
+
+11. By 6, the attacker may know pidA.
+By 10, the attacker may know e1.
+Using the function 2-tuple the attacker may obtain (pidA,e1).
+attacker((pidA,e1)).
+
+12. The message ((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2)))) that the attacker may have by 8 may be received at input {41}.
+So the message (nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2))) may be sent to the attacker at output {47}.
+attacker((nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2)))).
+
+13. By 12, the attacker may know (nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2))).
+Using the function 2-proj-2-tuple the attacker may obtain hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2)).
+attacker(hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2))).
+
+14. By 12, the attacker may know (nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2))).
+Using the function 1-proj-2-tuple the attacker may obtain nf_2.
+attacker(nf_2).
+
+15. By 14, the attacker may know nf_2.
+By 13, the attacker may know hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2)).
+Using the function 2-tuple the attacker may obtain (nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2))).
+attacker((nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2)))).
+
+16. The message (nf_2,hmac(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)),(tagack,nd_2,nf_2))) that the attacker may have by 15 may be received at input {18}.
+The event DevSends(pidA,e0,reading0[]) may be executed at {22}.
+The event DevSends(pidA,e1,reading1[]) may be executed at {25}.
+So the message next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))) may be sent to the attacker at output {27}.
+attacker(next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2)))).
+
+17. By 16, the attacker may know next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))).
+By 11, the attacker may know (pidA,e1).
+By 9, the attacker may know m.
+Using the function aenc the attacker may obtain aenc(next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))),(pidA,e1),m).
+attacker(aenc(next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))),(pidA,e1),m)).
+
+18. By 11, the attacker may know (pidA,e1).
+By 17, the attacker may know aenc(next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))),(pidA,e1),m).
+Using the function 2-tuple the attacker may obtain ((pidA,e1),aenc(next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))),(pidA,e1),m)).
+attacker(((pidA,e1),aenc(next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))),(pidA,e1),m))).
+
+19. The message ((pidA,nd_2,kemct(kpk(dkF[]),ss_2)),hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2)))) that the attacker may have by 8 may be received at input {41}.
+The message ((pidA,e1),aenc(next(kdf(ss_2,kd[],(tagsess,nd_2,nf_2))),(pidA,e1),m)) that the attacker may have by 18 may be received at input {53}.
+So event EdgeAccepts(pidA,e1,m) may be executed at {55}.
+event(EdgeAccepts(pidA,e1,m)).
+
+20. By 19, event(EdgeAccepts(pidA,e1,m)).
+The goal is reached, represented in the following fact:
+event(EdgeAccepts(pidA,e1,m)).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new dkF: kemsk creating dkF_2 at {1}
+
+new kd: key creating kd_3 at {2}
+
+new essk: sskey creating essk_1 at {3}
+
+new cssk: sskey creating cssk_1 at {4}
+
+new kh: key creating kh_2 at {5}
+
+out(c, ~M) with ~M = kpk(dkF_2) at {7}
+
+out(c, ~M_1) with ~M_1 = spk(essk_1) at {8}
+
+out(c, ~M_2) with ~M_2 = spk(cssk_1) at {9}
+
+new nd: bitstring creating nd_3 at {13} in copy a
+
+new ss: key creating ss_3 at {14} in copy a
+
+out(c, ((~M_3,~M_4,~M_5),~M_6)) with ~M_3 = pidA, ~M_4 = nd_3, ~M_5 = kemct(kpk(dkF_2),ss_3), ~M_6 = hmac(kd_3,(pidA,nd_3,kemct(kpk(dkF_2),ss_3))) at {17} in copy a
+
+in(c, ((pidA,~M_4,~M_5),~M_6)) with ~M_4 = nd_3, ~M_5 = kemct(kpk(dkF_2),ss_3), ~M_6 = hmac(kd_3,(pidA,nd_3,kemct(kpk(dkF_2),ss_3))) at {41} in copy a_1
+
+new nf_1: bitstring creating nf_3 at {44} in copy a_1
+
+event EdgeAdmitted(pidA,kdf(ss_3,kd_3,(tagsess,nd_3,nf_3))) at {46} in copy a_1
+
+out(c, (~M_7,~M_8)) with ~M_7 = nf_3, ~M_8 = hmac(kdf(ss_3,kd_3,(tagsess,nd_3,nf_3)),(tagack,nd_3,nf_3)) at {47} in copy a_1
+
+in(c, (~M_7,~M_8)) with ~M_7 = nf_3, ~M_8 = hmac(kdf(ss_3,kd_3,(tagsess,nd_3,nf_3)),(tagack,nd_3,nf_3)) at {18} in copy a
+
+event DevAdmitted(pidA,kdf(ss_3,kd_3,(tagsess,nd_3,nf_3))) at {21} in copy a
+
+event DevSends(pidA,e0,reading0) at {22} in copy a
+
+out(c, ((~M_9,~M_10),~M_11)) with ~M_9 = pidA, ~M_10 = e0, ~M_11 = aenc(kdf(ss_3,kd_3,(tagsess,nd_3,nf_3)),(pidA,e0),reading0) at {23} in copy a
+
+event DevSends(pidA,e1,reading1) at {25} in copy a
+
+out(c, ((~M_12,~M_13),~M_14)) with ~M_12 = pidA, ~M_13 = e1, ~M_14 = aenc(next(kdf(ss_3,kd_3,(tagsess,nd_3,nf_3))),(pidA,e1),reading1) at {26} in copy a
+
+out(c, ~M_15) with ~M_15 = next(kdf(ss_3,kd_3,(tagsess,nd_3,nf_3))) at {27} in copy a
+
+new ss2: key creating ss2_2 at {28} in copy a
+
+out(c, ((~M_16,~M_17,~M_18),~M_19)) with ~M_16 = pidA, ~M_17 = e1, ~M_18 = kemct(kpk(dkF_2),ss2_2), ~M_19 = hmac(kd_3,(tagheal,pidA,e1,kemct(kpk(dkF_2),ss2_2))) at {30} in copy a
+
+in(c, ((pidA,e1),aenc(~M_15,(pidA,e1),a_2))) with aenc(~M_15,(pidA,e1),a_2) = aenc(next(kdf(ss_3,kd_3,(tagsess,nd_3,nf_3))),(pidA,e1),a_2) at {53} in copy a_1
+
+event EdgeAccepts(pidA,e1,a_2) at {55} in copy a_1 (goal)
+
+The event EdgeAccepts(pidA,e1,a_2) is executed at {55} in copy a_1.
+A trace has been found.
+RESULT event(EdgeAccepts(pid_2,e1,m)) ==> event(DevSends(pid_2,e1,m)) is false.
+-- Query event(DevAdmitted(pid_2,k)) ==> event(EdgeAdmitted(pid_2,k)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(DevAdmitted(pid_2,k)) ==> event(EdgeAdmitted(pid_2,k))
+goal reachable: b-event(EdgeAdmitted(pidA,kdf(ss_2,kd[],(tagsess,nd_2,nf_2)))) -> event(DevAdmitted(pidA,kdf(ss_2,kd[],(tagsess,nd_2,nf_2))))
+Abbreviations:
+ss_2 = ss[!1 = @sid]
+nd_2 = nd[!1 = @sid]
+nf_2 = nf_1[mu = hmac(kd[],(pidA,nd_2,kemct(kpk(dkF[]),ss_2))),ct_1 = kemct(kpk(dkF[]),ss_2),nd_1 = nd_2,!1 = @sid_1]
+RESULT event(DevAdmitted(pid_2,k)) ==> event(EdgeAdmitted(pid_2,k)) is true.
+-- Query event(CoreAcceptsAlert(eid_2,m)) ==> event(EdgeIssuesAlert(eid_2,m)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(CoreAcceptsAlert(eid_2,m)) ==> event(EdgeIssuesAlert(eid_2,m))
+RESULT event(CoreAcceptsAlert(eid_2,m)) ==> event(EdgeIssuesAlert(eid_2,m)) is true.
+-- Query event(EdgeAppliesRev(l_2)) ==> event(CoreIssuesRev(l_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(EdgeAppliesRev(l_2)) ==> event(CoreIssuesRev(l_2))
+goal reachable: b-event(CoreIssuesRev(l_2)) -> event(EdgeAppliesRev(l_2))
+Abbreviations:
+l_2 = l_1[!1 = @sid]
+RESULT event(EdgeAppliesRev(l_2)) ==> event(CoreIssuesRev(l_2)) is true.
+-- Query not attacker(reading2[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query not attacker(reading2[])
+RESULT not attacker(reading2[]) is true.
+-- Query event(EdgeAccepts(pid_2,e2,m)) ==> event(DevSends(pid_2,e2,m)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(EdgeAccepts(pid_2,e2,m)) ==> event(DevSends(pid_2,e2,m))
+goal reachable: b-event(DevSends(pidA,e2,reading2[])) && b-event(DevSends(pidA,e1,reading1[])) && b-event(DevSends(pidA,e0,reading0[])) -> event(EdgeAccepts(pidA,e2,reading2[]))
+RESULT event(EdgeAccepts(pid_2,e2,m)) ==> event(DevSends(pid_2,e2,m)) is true.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker(reading0[]) is true.
+
+Query not attacker(reading1[]) is false.
+
+Query event(EdgeAccepts(pid_2,e0,m)) ==> event(DevSends(pid_2,e0,m)) is true.
+
+Query event(EdgeAccepts(pid_2,e1,m)) ==> event(DevSends(pid_2,e1,m)) is false.
+
+Query event(DevAdmitted(pid_2,k)) ==> event(EdgeAdmitted(pid_2,k)) is true.
+
+Query event(CoreAcceptsAlert(eid_2,m)) ==> event(EdgeIssuesAlert(eid_2,m)) is true.
+
+Query event(EdgeAppliesRev(l_2)) ==> event(CoreIssuesRev(l_2)) is true.
+
+Query not attacker(reading2[]) is true.
+
+Query event(EdgeAccepts(pid_2,e2,m)) ==> event(DevSends(pid_2,e2,m)) is true.
+
+--------------------------------------------------------------
+
+
+==== hsfa_es_edgecomp.pv
+Process 0 (that is, the initial process):
+{1}new kt: key;
+{2}new kd: key;
+{3}new essk: sskey;
+{4}out(c, kd);
+{5}out(c, essk);
+(
+    {6}!
+    {7}let pid: bitstring = pidA in
+    {8}let kt_1: key = kt in
+    {9}new w: bitstring;
+    {10}new x: bitstring;
+    {11}event DevAttests(pid,w,x);
+    {12}out(c, (pid,w,x,hmac(kt_1,(tagatt,pid,w,x))))
+) | (
+    {13}!
+    {14}let essk_1: sskey = essk in
+    {15}new b: bitstring;
+    {16}event EdgeIssuesAlert(b);
+    {17}out(c, (b,sign(essk_1,b)))
+) | (
+    {18}!
+    {19}let pid_1: bitstring = pidA in
+    {20}let kt_2: key = kt in
+    {21}let epk: spkey = spk(essk) in
+    (
+        {22}in(c, (=pid_1,w_1: bitstring,x_1: bitstring,mu: bitstring));
+        {23}if (mu = hmac(kt_2,(tagatt,pid_1,w_1,x_1))) then
+        {24}event CoreAcceptsAttest(pid_1,w_1,x_1)
+    ) | (
+        {25}in(c, (b_1: bitstring,sg: bitstring));
+        {26}if (checksign(epk,sg,b_1) = true) then
+        {27}event CoreAcceptsAlert(b_1)
+    )
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new kt: key;
+{2}new kd: key;
+{3}new essk: sskey;
+{4}out(c, kd);
+{5}out(c, essk);
+(
+    {6}!
+    {9}new w: bitstring;
+    {10}new x: bitstring;
+    {7}let pid: bitstring = pidA in
+    {11}event DevAttests(pid,w,x);
+    {8}let kt_1: key = kt in
+    {12}out(c, (pid,w,x,hmac(kt_1,(tagatt,pid,w,x))))
+) | (
+    {13}!
+    {15}new b: bitstring;
+    {16}event EdgeIssuesAlert(b);
+    {14}let essk_1: sskey = essk in
+    {17}out(c, (b,sign(essk_1,b)))
+) | (
+    {18}!
+    (
+        {19}let pid_1: bitstring = pidA in
+        {22}in(c, (=pid_1,w_1: bitstring,x_1: bitstring,mu: bitstring));
+        {20}let kt_2: key = kt in
+        {23}if (mu = hmac(kt_2,(tagatt,pid_1,w_1,x_1))) then
+        {24}event CoreAcceptsAttest(pid_1,w_1,x_1)
+    ) | (
+        {25}in(c, (b_1: bitstring,sg: bitstring));
+        {21}let epk: spkey = spk(essk) in
+        {26}if (checksign(epk,sg,b_1) = true) then
+        {27}event CoreAcceptsAlert(b_1)
+    )
+)
+
+-- Query event(CoreAcceptsAttest(p,w_2,x_2)) ==> event(DevAttests(p,w_2,x_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(CoreAcceptsAttest(p,w_2,x_2)) ==> event(DevAttests(p,w_2,x_2))
+goal reachable: b-event(DevAttests(pidA,w_2,x_2)) -> event(CoreAcceptsAttest(pidA,w_2,x_2))
+Abbreviations:
+w_2 = w[!1 = @sid]
+x_2 = x[!1 = @sid]
+RESULT event(CoreAcceptsAttest(p,w_2,x_2)) ==> event(DevAttests(p,w_2,x_2)) is true.
+-- Query event(CoreAcceptsAlert(b_2)) ==> event(EdgeIssuesAlert(b_2)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(CoreAcceptsAlert(b_2)) ==> event(EdgeIssuesAlert(b_2))
+goal reachable: attacker(b_2) -> event(CoreAcceptsAlert(b_2))
+
+Derivation:
+
+1. We assume as hypothesis that
+attacker(b_2).
+
+2. The message essk[] may be sent to the attacker at output {5}.
+attacker(essk[]).
+
+3. By 2, the attacker may know essk[].
+By 1, the attacker may know b_2.
+Using the function sign the attacker may obtain sign(essk[],b_2).
+attacker(sign(essk[],b_2)).
+
+4. By 1, the attacker may know b_2.
+By 3, the attacker may know sign(essk[],b_2).
+Using the function 2-tuple the attacker may obtain (b_2,sign(essk[],b_2)).
+attacker((b_2,sign(essk[],b_2))).
+
+5. The message (b_2,sign(essk[],b_2)) that the attacker may have by 4 may be received at input {25}.
+So event CoreAcceptsAlert(b_2) may be executed at {27}.
+event(CoreAcceptsAlert(b_2)).
+
+6. By 5, event(CoreAcceptsAlert(b_2)).
+The goal is reached, represented in the following fact:
+event(CoreAcceptsAlert(b_2)).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new kt: key creating kt_3 at {1}
+
+new kd: key creating kd_1 at {2}
+
+new essk: sskey creating essk_2 at {3}
+
+out(c, ~M) with ~M = kd_1 at {4}
+
+out(c, ~M_1) with ~M_1 = essk_2 at {5}
+
+in(c, (a,sign(~M_1,a))) with sign(~M_1,a) = sign(essk_2,a) at {25} in copy a_1
+
+event CoreAcceptsAlert(a) at {27} in copy a_1 (goal)
+
+The event CoreAcceptsAlert(a) is executed at {27} in copy a_1.
+A trace has been found.
+RESULT event(CoreAcceptsAlert(b_2)) ==> event(EdgeIssuesAlert(b_2)) is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query event(CoreAcceptsAttest(p,w_2,x_2)) ==> event(DevAttests(p,w_2,x_2)) is true.
+
+Query event(CoreAcceptsAlert(b_2)) ==> event(EdgeIssuesAlert(b_2)) is false.
+
+--------------------------------------------------------------
+
+
+==== hsfa_es_f2f.pv
+Process 0 (that is, the initial process):
+{1}new tsk: sskey;
+{2}new skI: sskey;
+{3}new skR: sskey;
+{4}new skC: sskey;
+{5}let tpk: spkey = spk(tsk) in
+{6}let certI: bitstring = (idI,tier1,spk(skI),sign(tsk,(idI,tier1,spk(skI)))) in
+{7}let certR: bitstring = (idR,tier2,spk(skR),sign(tsk,(idR,tier2,spk(skR)))) in
+{8}out(c, tpk);
+{9}out(c, certI);
+{10}out(c, certR);
+{11}out(c, skC);
+{12}out(c, (idC,tier1,spk(skC),sign(tsk,(idC,tier1,spk(skC)))));
+{13}out(c, (idC,tier2,spk(skC),sign(tsk,(idC,tier2,spk(skC)))));
+(
+    {14}!
+    {15}let myid: bitstring = idI in
+    {16}let skI_1: sskey = skI in
+    {17}new dk: kemsk;
+    {18}new nI: bitstring;
+    {19}let m1: bitstring = (certI,kpk(dk),nI) in
+    {20}out(c, m1);
+    {21}in(c, (certR_1: bitstring,ct: bitstring,nR: bitstring,sR: bitstring,tR: bitstring));
+    {22}let (idr: bitstring,tr: bitstring,pkr: spkey,sc: bitstring) = certR_1 in
+    {23}if (tr = tier2) then
+    {24}if (checksign(tpk,sc,(idr,tr,pkr)) = true) then
+    {25}let th: bitstring = h((m1,(certR_1,ct,nR))) in
+    {26}if (checksign(pkr,sR,(tagR,th)) = true) then
+    {27}let ss: key = decaps(dk,ct) in
+    {28}let kc: key = kdfc(ss,th) in
+    {29}let ks: key = kdfs(ss,th) in
+    {30}if (tR = hmac(kc,(tagR,th))) then
+    {31}event IRunning(myid,idr,ks);
+    {32}out(c, (sign(skI_1,(tagI,th)),hmac(kc,(tagI,th))));
+    {33}if (idr = idR) then
+        {34}event ICommit(myid,idr,ks);
+        {35}out(c, aenc(ks,secretI))
+    else
+        {36}if (idr = idC) then
+        {37}out(c, aenc(ks,secretC))
+) | (
+    {38}!
+    {39}let myid_1: bitstring = idR in
+    {40}let skR_1: sskey = skR in
+    {41}in(c, m1_1: bitstring);
+    {42}let (certI_1: bitstring,ek: kempk,nI_1: bitstring) = m1_1 in
+    {43}let (idi: bitstring,ti: bitstring,pki: spkey,sc_1: bitstring) = certI_1 in
+    {44}if (ti = tier1) then
+    {45}if (checksign(tpk,sc_1,(idi,ti,pki)) = true) then
+    {46}new ss_1: key;
+    {47}new nR_1: bitstring;
+    {48}let ct_1: bitstring = kemct(ek,ss_1) in
+    {49}let th_1: bitstring = h((m1_1,(certR,ct_1,nR_1))) in
+    {50}let kc_1: key = kdfc(ss_1,th_1) in
+    {51}let ks_1: key = kdfs(ss_1,th_1) in
+    {52}event RRunning(idi,myid_1,ks_1);
+    {53}out(c, (certR,ct_1,nR_1,sign(skR_1,(tagR,th_1)),hmac(kc_1,(tagR,th_1))));
+    {54}in(c, (sI: bitstring,tI: bitstring));
+    {55}if (checksign(pki,sI,(tagI,th_1)) = true) then
+    {56}if (tI = hmac(kc_1,(tagI,th_1))) then
+    {57}if (idi = idI) then
+    {58}event RCommit(idi,myid_1,ks_1);
+    {59}out(c, aenc(ks_1,secretR))
+) | (
+    {60}phase 1;
+    {61}out(c, (skI,skR,tsk))
+)
+
+--  Process 1 (that is, process 0, with let moved downwards):
+{1}new tsk: sskey;
+{2}new skI: sskey;
+{3}new skR: sskey;
+{4}new skC: sskey;
+{5}let tpk: spkey = spk(tsk) in
+{8}out(c, tpk);
+{6}let certI: bitstring = (idI,tier1,spk(skI),sign(tsk,(idI,tier1,spk(skI)))) in
+{9}out(c, certI);
+{7}let certR: bitstring = (idR,tier2,spk(skR),sign(tsk,(idR,tier2,spk(skR)))) in
+{10}out(c, certR);
+{11}out(c, skC);
+{12}out(c, (idC,tier1,spk(skC),sign(tsk,(idC,tier1,spk(skC)))));
+{13}out(c, (idC,tier2,spk(skC),sign(tsk,(idC,tier2,spk(skC)))));
+(
+    {14}!
+    {17}new dk: kemsk;
+    {18}new nI: bitstring;
+    {19}let m1: bitstring = (certI,kpk(dk),nI) in
+    {20}out(c, m1);
+    {21}in(c, (certR_1: bitstring,ct: bitstring,nR: bitstring,sR: bitstring,tR: bitstring));
+    {22}let (idr: bitstring,tr: bitstring,pkr: spkey,sc: bitstring) = certR_1 in
+    {23}if (tr = tier2) then
+    {24}if (checksign(tpk,sc,(idr,tr,pkr)) = true) then
+    {25}let th: bitstring = h((m1,(certR_1,ct,nR))) in
+    {26}if (checksign(pkr,sR,(tagR,th)) = true) then
+    {27}let ss: key = decaps(dk,ct) in
+    {28}let kc: key = kdfc(ss,th) in
+    {30}if (tR = hmac(kc,(tagR,th))) then
+    {29}let ks: key = kdfs(ss,th) in
+    {15}let myid: bitstring = idI in
+    {31}event IRunning(myid,idr,ks);
+    {16}let skI_1: sskey = skI in
+    {32}out(c, (sign(skI_1,(tagI,th)),hmac(kc,(tagI,th))));
+    {33}if (idr = idR) then
+        {34}event ICommit(myid,idr,ks);
+        {35}out(c, aenc(ks,secretI))
+    else
+        {36}if (idr = idC) then
+        {37}out(c, aenc(ks,secretC))
+) | (
+    {38}!
+    {41}in(c, m1_1: bitstring);
+    {42}let (certI_1: bitstring,ek: kempk,nI_1: bitstring) = m1_1 in
+    {43}let (idi: bitstring,ti: bitstring,pki: spkey,sc_1: bitstring) = certI_1 in
+    {44}if (ti = tier1) then
+    {45}if (checksign(tpk,sc_1,(idi,ti,pki)) = true) then
+    {46}new ss_1: key;
+    {47}new nR_1: bitstring;
+    {48}let ct_1: bitstring = kemct(ek,ss_1) in
+    {49}let th_1: bitstring = h((m1_1,(certR,ct_1,nR_1))) in
+    {51}let ks_1: key = kdfs(ss_1,th_1) in
+    {39}let myid_1: bitstring = idR in
+    {52}event RRunning(idi,myid_1,ks_1);
+    {50}let kc_1: key = kdfc(ss_1,th_1) in
+    {40}let skR_1: sskey = skR in
+    {53}out(c, (certR,ct_1,nR_1,sign(skR_1,(tagR,th_1)),hmac(kc_1,(tagR,th_1))));
+    {54}in(c, (sI: bitstring,tI: bitstring));
+    {55}if (checksign(pki,sI,(tagI,th_1)) = true) then
+    {56}if (tI = hmac(kc_1,(tagI,th_1))) then
+    {57}if (idi = idI) then
+    {58}event RCommit(idi,myid_1,ks_1);
+    {59}out(c, aenc(ks_1,secretR))
+) | (
+    {60}phase 1;
+    {61}out(c, (skI,skR,tsk))
+)
+
+-- Query not attacker_p1(secretI[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 158 rules (81 with conclusion selected). Queue: 15 rules.
+400 rules inserted. Base: 200 rules (87 with conclusion selected). Queue: 6 rules.
+Starting query not attacker_p1(secretI[])
+RESULT not attacker_p1(secretI[]) is true.
+-- Query not attacker_p1(secretR[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 158 rules (81 with conclusion selected). Queue: 15 rules.
+400 rules inserted. Base: 200 rules (87 with conclusion selected). Queue: 6 rules.
+Starting query not attacker_p1(secretR[])
+RESULT not attacker_p1(secretR[]) is true.
+-- Query inj-event(RCommit(x,y,k)) ==> inj-event(IRunning(x,y,k)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 163 rules (81 with conclusion selected). Queue: 16 rules.
+400 rules inserted. Base: 214 rules (88 with conclusion selected). Queue: 15 rules.
+Starting query inj-event(RCommit(x,y,k)) ==> inj-event(IRunning(x,y,k))
+goal reachable: b-inj-event(IRunning(idI,idR,kdfs(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),kemct(kpk(dk_1),ss_2),nR_2))))),@occ31_1) -> inj-event(RCommit(idI,idR,kdfs(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),kemct(kpk(dk_1),ss_2),nR_2))))),@occ58_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+dk_1 = dk[!1 = @sid]
+nI_2 = nI[!1 = @sid]
+ss_2 = ss_1[m1_1 = ((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),!1 = @sid_1]
+nR_2 = nR_1[m1_1 = ((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),!1 = @sid_1]
+@occ58_1 = @occ58[tI = hmac(kdfc(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),kemct(kpk(dk_1),ss_2),nR_2)))),(tagI,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),kemct(kpk(dk_1),ss_2),nR_2))))),sI = sign(skI[],(tagI,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),kemct(kpk(dk_1),ss_2),nR_2))))),m1_1 = ((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),!1 = @sid_1]
+@occ31_1 = @occ31[tR = hmac(kdfc(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),kemct(kpk(dk_1),ss_2),nR_2)))),(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),kemct(kpk(dk_1),ss_2),nR_2))))),sR = sign(skR[],(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),kemct(kpk(dk_1),ss_2),nR_2))))),nR = nR_2,ct = kemct(kpk(dk_1),ss_2),certR_1 = (idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),!1 = @sid]
+RESULT inj-event(RCommit(x,y,k)) ==> inj-event(IRunning(x,y,k)) is true.
+-- Query inj-event(ICommit(x,y,k)) ==> inj-event(RRunning(x,y,k)) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 163 rules (81 with conclusion selected). Queue: 18 rules.
+400 rules inserted. Base: 214 rules (88 with conclusion selected). Queue: 17 rules.
+Starting query inj-event(ICommit(x,y,k)) ==> inj-event(RRunning(x,y,k))
+goal reachable: b-inj-event(RRunning(idI,idR,kdfs(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),kemct(kpk(dk_1),ss_2),nR_2))))),@occ52_1) -> inj-event(ICommit(idI,idR,kdfs(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),kemct(kpk(dk_1),ss_2),nR_2))))),@occ34_1)
+The hypothesis occurs strictly before the conclusion.
+Abbreviations:
+dk_1 = dk[!1 = @sid]
+nI_2 = nI[!1 = @sid]
+ss_2 = ss_1[m1_1 = ((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),!1 = @sid_1]
+nR_2 = nR_1[m1_1 = ((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),!1 = @sid_1]
+@occ34_1 = @occ34[tR = hmac(kdfc(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),kemct(kpk(dk_1),ss_2),nR_2)))),(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),kemct(kpk(dk_1),ss_2),nR_2))))),sR = sign(skR[],(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),kemct(kpk(dk_1),ss_2),nR_2))))),nR = nR_2,ct = kemct(kpk(dk_1),ss_2),certR_1 = (idR,tier2,spk(skR[]),sign(tsk[],(idR,tier2,spk(skR[])))),!1 = @sid]
+@occ52_1 = @occ52[m1_1 = ((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),!1 = @sid_1]
+RESULT inj-event(ICommit(x,y,k)) ==> inj-event(RRunning(x,y,k)) is true.
+-- Query not attacker_p1(secretC[]) in process 1.
+Translating the process into Horn clauses...
+Completing...
+200 rules inserted. Base: 158 rules (81 with conclusion selected). Queue: 15 rules.
+400 rules inserted. Base: 200 rules (87 with conclusion selected). Queue: 6 rules.
+Starting query not attacker_p1(secretC[])
+goal reachable: attacker_p1(secretC[])
+
+Derivation:
+Abbreviations:
+dk_1 = dk[!1 = @sid]
+nI_2 = nI[!1 = @sid]
+
+1. The attacker has some term nR_2.
+attacker(nR_2).
+
+2. The attacker has some term ss_2.
+attacker(ss_2).
+
+3. The message ((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2) may be sent to the attacker at output {20}.
+attacker(((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2)).
+
+4. By 3, the attacker may know ((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2).
+Using the function 2-proj-3-tuple the attacker may obtain kpk(dk_1).
+attacker(kpk(dk_1)).
+
+5. By 4, the attacker may know kpk(dk_1).
+By 2, the attacker may know ss_2.
+Using the function kemct the attacker may obtain kemct(kpk(dk_1),ss_2).
+attacker(kemct(kpk(dk_1),ss_2)).
+
+6. The message (idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))) may be sent to the attacker at output {13}.
+attacker((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[]))))).
+
+7. By 6, the attacker may know (idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))).
+Using the function 4-proj-4-tuple the attacker may obtain sign(tsk[],(idC,tier2,spk(skC[]))).
+attacker(sign(tsk[],(idC,tier2,spk(skC[])))).
+
+8. The message skC[] may be sent to the attacker at output {11}.
+attacker(skC[]).
+
+9. By 8, the attacker may know skC[].
+Using the function spk the attacker may obtain spk(skC[]).
+attacker(spk(skC[])).
+
+10. Using the function tier2 the attacker may obtain tier2.
+attacker(tier2).
+
+11. Using the function idC the attacker may obtain idC.
+attacker(idC).
+
+12. By 11, the attacker may know idC.
+By 10, the attacker may know tier2.
+By 9, the attacker may know spk(skC[]).
+By 7, the attacker may know sign(tsk[],(idC,tier2,spk(skC[]))).
+Using the function 4-tuple the attacker may obtain (idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))).
+attacker((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[]))))).
+
+13. By 12, the attacker may know (idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))).
+By 5, the attacker may know kemct(kpk(dk_1),ss_2).
+By 1, the attacker may know nR_2.
+Using the function 3-tuple the attacker may obtain ((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2).
+attacker(((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)).
+
+14. By 3, the attacker may know ((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2).
+By 13, the attacker may know ((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2).
+Using the function 2-tuple the attacker may obtain (((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)).
+attacker((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))).
+
+15. By 14, the attacker may know (((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)).
+Using the function h the attacker may obtain h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))).
+attacker(h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))).
+
+16. Using the function tagR the attacker may obtain tagR.
+attacker(tagR).
+
+17. By 16, the attacker may know tagR.
+By 15, the attacker may know h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))).
+Using the function 2-tuple the attacker may obtain (tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))).
+attacker((tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))))).
+
+18. By 2, the attacker may know ss_2.
+By 15, the attacker may know h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))).
+Using the function kdfc the attacker may obtain kdfc(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))).
+attacker(kdfc(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))))).
+
+19. By 18, the attacker may know kdfc(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))).
+By 17, the attacker may know (tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))).
+Using the function hmac the attacker may obtain hmac(kdfc(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))),(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))))).
+attacker(hmac(kdfc(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))),(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))))).
+
+20. By 8, the attacker may know skC[].
+By 17, the attacker may know (tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))).
+Using the function sign the attacker may obtain sign(skC[],(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))))).
+attacker(sign(skC[],(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))))).
+
+21. By 12, the attacker may know (idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))).
+By 5, the attacker may know kemct(kpk(dk_1),ss_2).
+By 1, the attacker may know nR_2.
+By 20, the attacker may know sign(skC[],(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))))).
+By 19, the attacker may know hmac(kdfc(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))),(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))))).
+Using the function 5-tuple the attacker may obtain ((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2,sign(skC[],(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))))),hmac(kdfc(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))),(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))))).
+attacker(((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2,sign(skC[],(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))))),hmac(kdfc(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))),(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))))))).
+
+22. The message ((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2,sign(skC[],(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))))),hmac(kdfc(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))),(tagR,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))))) that the attacker may have by 21 may be received at input {21}.
+So the message aenc(kdfs(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))),secretC[]) may be sent to the attacker at output {37}.
+attacker(aenc(kdfs(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))),secretC[])).
+
+23. By 2, the attacker may know ss_2.
+By 15, the attacker may know h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))).
+Using the function kdfs the attacker may obtain kdfs(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))).
+attacker(kdfs(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2))))).
+
+24. By 23, the attacker may know kdfs(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))).
+By 22, the attacker may know aenc(kdfs(ss_2,h((((idI,tier1,spk(skI[]),sign(tsk[],(idI,tier1,spk(skI[])))),kpk(dk_1),nI_2),((idC,tier2,spk(skC[]),sign(tsk[],(idC,tier2,spk(skC[])))),kemct(kpk(dk_1),ss_2),nR_2)))),secretC[]).
+Using the function adec the attacker may obtain secretC[].
+attacker(secretC[]).
+
+25. By 24, the attacker may know secretC[].
+So the attacker may know secretC[] in phase 1.
+attacker_p1(secretC[]).
+
+26. By 25, attacker_p1(secretC[]).
+The goal is reached, represented in the following fact:
+attacker_p1(secretC[]).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new tsk: sskey creating tsk_1 at {1}
+
+new skI: sskey creating skI_2 at {2}
+
+new skR: sskey creating skR_2 at {3}
+
+new skC: sskey creating skC_1 at {4}
+
+out(c, ~M) with ~M = spk(tsk_1) at {8}
+
+out(c, (~M_1,~M_2,~M_3,~M_4)) with ~M_1 = idI, ~M_2 = tier1, ~M_3 = spk(skI_2), ~M_4 = sign(tsk_1,(idI,tier1,spk(skI_2))) at {9}
+
+out(c, (~M_5,~M_6,~M_7,~M_8)) with ~M_5 = idR, ~M_6 = tier2, ~M_7 = spk(skR_2), ~M_8 = sign(tsk_1,(idR,tier2,spk(skR_2))) at {10}
+
+out(c, ~M_9) with ~M_9 = skC_1 at {11}
+
+out(c, (~M_10,~M_11,~M_12,~M_13)) with ~M_10 = idC, ~M_11 = tier1, ~M_12 = spk(skC_1), ~M_13 = sign(tsk_1,(idC,tier1,spk(skC_1))) at {12}
+
+out(c, (~M_14,~M_15,~M_16,~M_17)) with ~M_14 = idC, ~M_15 = tier2, ~M_16 = spk(skC_1), ~M_17 = sign(tsk_1,(idC,tier2,spk(skC_1))) at {13}
+
+new dk: kemsk creating dk_2 at {17} in copy a
+
+new nI: bitstring creating nI_3 at {18} in copy a
+
+out(c, ((~M_18,~M_19,~M_20,~M_21),~M_22,~M_23)) with ~M_18 = idI, ~M_19 = tier1, ~M_20 = spk(skI_2), ~M_21 = sign(tsk_1,(idI,tier1,spk(skI_2))), ~M_22 = kpk(dk_2), ~M_23 = nI_3 at {20} in copy a
+
+in(c, ((idC,tier2,spk(~M_9),~M_17),kemct(~M_22,a_1),a_2,sign(~M_9,(tagR,h((((~M_1,tier1,~M_3,~M_4),~M_22,~M_23),((idC,tier2,spk(~M_9),~M_17),kemct(~M_22,a_1),a_2))))),hmac(kdfc(a_1,h((((~M_1,tier1,~M_3,~M_4),~M_22,~M_23),((idC,tier2,spk(~M_9),~M_17),kemct(~M_22,a_1),a_2)))),(tagR,h((((~M_1,tier1,~M_3,~M_4),~M_22,~M_23),((idC,tier2,spk(~M_9),~M_17),kemct(~M_22,a_1),a_2))))))) with spk(~M_9) = spk(skC_1), ~M_17 = sign(tsk_1,(idC,tier2,spk(skC_1))), kemct(~M_22,a_1) = kemct(kpk(dk_2),a_1), sign(~M_9,(tagR,h((((~M_1,tier1,~M_3,~M_4),~M_22,~M_23),((idC,tier2,spk(~M_9),~M_17),kemct(~M_22,a_1),a_2))))) = sign(skC_1,(tagR,h((((idI,tier1,spk(skI_2),sign(tsk_1,(idI,tier1,spk(skI_2)))),kpk(dk_2),nI_3),((idC,tier2,spk(skC_1),sign(tsk_1,(idC,tier2,spk(skC_1)))),kemct(kpk(dk_2),a_1),a_2))))), hmac(kdfc(a_1,h((((~M_1,tier1,~M_3,~M_4),~M_22,~M_23),((idC,tier2,spk(~M_9),~M_17),kemct(~M_22,a_1),a_2)))),(tagR,h((((~M_1,tier1,~M_3,~M_4),~M_22,~M_23),((idC,tier2,spk(~M_9),~M_17),kemct(~M_22,a_1),a_2))))) = hmac(kdfc(a_1,h((((idI,tier1,spk(skI_2),sign(tsk_1,(idI,tier1,spk(skI_2)))),kpk(dk_2),nI_3),((idC,tier2,spk(skC_1),sign(tsk_1,(idC,tier2,spk(skC_1)))),kemct(kpk(dk_2),a_1),a_2)))),(tagR,h((((idI,tier1,spk(skI_2),sign(tsk_1,(idI,tier1,spk(skI_2)))),kpk(dk_2),nI_3),((idC,tier2,spk(skC_1),sign(tsk_1,(idC,tier2,spk(skC_1)))),kemct(kpk(dk_2),a_1),a_2))))) at {21} in copy a
+
+event IRunning(idI,idC,kdfs(a_1,h((((idI,tier1,spk(skI_2),sign(tsk_1,(idI,tier1,spk(skI_2)))),kpk(dk_2),nI_3),((idC,tier2,spk(skC_1),sign(tsk_1,(idC,tier2,spk(skC_1)))),kemct(kpk(dk_2),a_1),a_2))))) at {31} in copy a
+
+out(c, (~M_24,~M_25)) with ~M_24 = sign(skI_2,(tagI,h((((idI,tier1,spk(skI_2),sign(tsk_1,(idI,tier1,spk(skI_2)))),kpk(dk_2),nI_3),((idC,tier2,spk(skC_1),sign(tsk_1,(idC,tier2,spk(skC_1)))),kemct(kpk(dk_2),a_1),a_2))))), ~M_25 = hmac(kdfc(a_1,h((((idI,tier1,spk(skI_2),sign(tsk_1,(idI,tier1,spk(skI_2)))),kpk(dk_2),nI_3),((idC,tier2,spk(skC_1),sign(tsk_1,(idC,tier2,spk(skC_1)))),kemct(kpk(dk_2),a_1),a_2)))),(tagI,h((((idI,tier1,spk(skI_2),sign(tsk_1,(idI,tier1,spk(skI_2)))),kpk(dk_2),nI_3),((idC,tier2,spk(skC_1),sign(tsk_1,(idC,tier2,spk(skC_1)))),kemct(kpk(dk_2),a_1),a_2))))) at {32} in copy a
+
+out(c, ~M_26) with ~M_26 = aenc(kdfs(a_1,h((((idI,tier1,spk(skI_2),sign(tsk_1,(idI,tier1,spk(skI_2)))),kpk(dk_2),nI_3),((idC,tier2,spk(skC_1),sign(tsk_1,(idC,tier2,spk(skC_1)))),kemct(kpk(dk_2),a_1),a_2)))),secretC) at {37} in copy a
+
+The attacker has the message adec(kdfs(a_1,h((((~M_1,tier1,~M_3,~M_4),~M_22,~M_23),((idC,tier2,spk(~M_9),~M_17),kemct(~M_22,a_1),a_2)))),~M_26) = secretC in phase 1.
+A trace has been found.
+RESULT not attacker_p1(secretC[]) is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query not attacker_p1(secretI[]) is true.
+
+Query not attacker_p1(secretR[]) is true.
+
+Query inj-event(RCommit(x,y,k)) ==> inj-event(IRunning(x,y,k)) is true.
+
+Query inj-event(ICommit(x,y,k)) ==> inj-event(RRunning(x,y,k)) is true.
+
+Query not attacker_p1(secretC[]) is false.
+
+--------------------------------------------------------------
+
+
+==== hsfa_es_binding.pv
+Process 0 (that is, the initial process):
+(
+    {1}!
+    {2}new l: bitstring;
+    {3}out(c, l);
+    {4}new nd: bitstring;
+    {5}event DevClaims(pid,l);
+    {6}out(c, (pid,nd,l,hmac(kd,(tadm,pid,nd,l))))
+) | (
+    {7}!
+    {8}new l2: bitstring;
+    {9}out(c, l2);
+    {10}new sq: bitstring;
+    {11}event DevRebinds(pid,l2);
+    {12}out(c, (pid,sq,l2,hmac(ke,(trb,pid,sq,l2))))
+) | (
+    {13}!
+    {14}in(c, (lobs: bitstring,p: bitstring,nd_1: bitstring,lc: bitstring,mu: bitstring));
+    {15}if (mu = hmac(kd,(tadm,p,nd_1,lc))) then
+    {16}if (lc = lobs) then
+    {17}event EdgeBinds(p,lobs)
+) | (
+    {18}!
+    {19}in(c, (lobs_1: bitstring,p_1: bitstring,sq_1: bitstring,lc_1: bitstring,mu_1: bitstring));
+    {20}if (mu_1 = hmac(ke,(trb,p_1,sq_1,lc_1))) then
+    {21}if (lc_1 = lobs_1) then
+    {22}event EdgeRebinds(p_1,lobs_1)
+) | (
+    {23}!
+    {24}in(c, (lobs_2: bitstring,p_2: bitstring,nd_2: bitstring,lc_2: bitstring,mu_2: bitstring));
+    {25}if (mu_2 = hmac(kd,(tadm,p_2,nd_2,lc_2))) then
+    {26}event EdgeBindsNoCheck(p_2,lobs_2)
+)
+
+-- Query event(EdgeBinds(p_3,l_1)) ==> event(DevClaims(p_3,l_1)) in process 0.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(EdgeBinds(p_3,l_1)) ==> event(DevClaims(p_3,l_1))
+goal reachable: b-event(DevClaims(pid,l_1)) -> event(EdgeBinds(pid,l_1))
+Abbreviations:
+l_1 = l[!1 = @sid]
+RESULT event(EdgeBinds(p_3,l_1)) ==> event(DevClaims(p_3,l_1)) is true.
+-- Query event(EdgeRebinds(p_3,l_1)) ==> event(DevRebinds(p_3,l_1)) in process 0.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(EdgeRebinds(p_3,l_1)) ==> event(DevRebinds(p_3,l_1))
+goal reachable: b-event(DevRebinds(pid,l2_1)) -> event(EdgeRebinds(pid,l2_1))
+Abbreviations:
+l2_1 = l2[!1 = @sid]
+RESULT event(EdgeRebinds(p_3,l_1)) ==> event(DevRebinds(p_3,l_1)) is true.
+-- Query event(EdgeBindsNoCheck(p_3,l_1)) ==> event(DevClaims(p_3,l_1)) in process 0.
+Translating the process into Horn clauses...
+Completing...
+Starting query event(EdgeBindsNoCheck(p_3,l_1)) ==> event(DevClaims(p_3,l_1))
+goal reachable: attacker(l_1) && b-event(DevClaims(pid,l_2)) -> event(EdgeBindsNoCheck(pid,l_1))
+Abbreviations:
+l_2 = l[!1 = @sid]
+
+Derivation:
+Abbreviations:
+nd_3 = nd[!1 = @sid]
+l_1 = l[!1 = @sid]
+
+1. The event DevClaims(pid,l_1) may be executed at {5}.
+So the message (pid,nd_3,l_1,hmac(kd[],(tadm,pid,nd_3,l_1))) may be sent to the attacker at output {6}.
+attacker((pid,nd_3,l_1,hmac(kd[],(tadm,pid,nd_3,l_1)))).
+
+2. By 1, the attacker may know (pid,nd_3,l_1,hmac(kd[],(tadm,pid,nd_3,l_1))).
+Using the function 4-proj-4-tuple the attacker may obtain hmac(kd[],(tadm,pid,nd_3,l_1)).
+attacker(hmac(kd[],(tadm,pid,nd_3,l_1))).
+
+3. The message l_1 may be sent to the attacker at output {3}.
+attacker(l_1).
+
+4. By 1, the attacker may know (pid,nd_3,l_1,hmac(kd[],(tadm,pid,nd_3,l_1))).
+Using the function 2-proj-4-tuple the attacker may obtain nd_3.
+attacker(nd_3).
+
+5. Using the function pid the attacker may obtain pid.
+attacker(pid).
+
+6. We assume as hypothesis that
+attacker(l_2).
+
+7. By 6, the attacker may know l_2.
+By 5, the attacker may know pid.
+By 4, the attacker may know nd_3.
+By 3, the attacker may know l_1.
+By 2, the attacker may know hmac(kd[],(tadm,pid,nd_3,l_1)).
+Using the function 5-tuple the attacker may obtain (l_2,pid,nd_3,l_1,hmac(kd[],(tadm,pid,nd_3,l_1))).
+attacker((l_2,pid,nd_3,l_1,hmac(kd[],(tadm,pid,nd_3,l_1)))).
+
+8. The message (l_2,pid,nd_3,l_1,hmac(kd[],(tadm,pid,nd_3,l_1))) that the attacker may have by 7 may be received at input {24}.
+So event EdgeBindsNoCheck(pid,l_2) may be executed at {26}.
+event(EdgeBindsNoCheck(pid,l_2)).
+
+9. By 8, event(EdgeBindsNoCheck(pid,l_2)).
+The goal is reached, represented in the following fact:
+event(EdgeBindsNoCheck(pid,l_2)).
+
+
+A more detailed output of the traces is available with
+  set traceDisplay = long.
+
+new l: bitstring creating l_3 at {2} in copy a
+
+out(c, ~M) with ~M = l_3 at {3} in copy a
+
+new nd: bitstring creating nd_4 at {4} in copy a
+
+event DevClaims(pid,l_3) at {5} in copy a
+
+out(c, (~M_1,~M_2,~M_3,~M_4)) with ~M_1 = pid, ~M_2 = nd_4, ~M_3 = l_3, ~M_4 = hmac(kd,(tadm,pid,nd_4,l_3)) at {6} in copy a
+
+in(c, (a_1,pid,~M_2,~M,~M_4)) with ~M_2 = nd_4, ~M = l_3, ~M_4 = hmac(kd,(tadm,pid,nd_4,l_3)) at {24} in copy a_2
+
+event EdgeBindsNoCheck(pid,a_1) at {26} in copy a_2 (goal)
+
+The event EdgeBindsNoCheck(pid,a_1) is executed at {26} in copy a_2.
+A trace has been found.
+RESULT event(EdgeBindsNoCheck(p_3,l_1)) ==> event(DevClaims(p_3,l_1)) is false.
+
+--------------------------------------------------------------
+Verification summary:
+
+Query event(EdgeBinds(p_3,l_1)) ==> event(DevClaims(p_3,l_1)) is true.
+
+Query event(EdgeRebinds(p_3,l_1)) ==> event(DevRebinds(p_3,l_1)) is true.
+
+Query event(EdgeBindsNoCheck(p_3,l_1)) ==> event(DevClaims(p_3,l_1)) is false.
+
+--------------------------------------------------------------
+

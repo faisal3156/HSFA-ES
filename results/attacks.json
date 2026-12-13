@@ -1,0 +1,610 @@
+{
+ "replay_within_window": {
+  "attempts": 1124,
+  "detected": 1124,
+  "attacker_source_blocked": true
+ },
+ "replay_after_window": {
+  "attempts": 1124,
+  "detected": 1124
+ },
+ "legit_before_replay": {
+  "sent": 1124,
+  "accepted": 1124
+ },
+ "confidentiality": {
+  "note": "readings are AES-256-GCM encrypted; an eavesdropper observes only header fields (pseudonym, epoch, sequence, time)",
+  "plaintext_bytes_exposed": 0
+ },
+ "in_transit_alteration": {
+  "attempts": 922,
+  "detected": 922,
+  "devices_quarantined": 0,
+  "channel_alarms": 922
+ },
+ "header_tampering": {
+  "attempts": 2000,
+  "detected": 2000
+ },
+ "impersonation_admission": {
+  "attempts": 5000,
+  "detected": 5000
+ },
+ "forged_data_frames": {
+  "attempts": 5000,
+  "detected": 5000
+ },
+ "rogue_edge": {
+  "attempts": 2000,
+  "detected": 2000
+ },
+ "insider_subtle_alteration": {
+  "readings": 922,
+  "flagged_implausible": 57,
+  "device_suspect_at_end": false
+ },
+ "insider_forged_alarm": {
+  "episodes": 400,
+  "flagged": 400,
+  "readings_to_flag_mean": 1.0
+ },
+ "suspicion_false_positive": {
+  "benign_readings": 14272,
+  "suspicion_onsets": 6,
+  "per_device_hour": 1.513452914798206
+ },
+ "key_compromise": {
+  "past_ciphertexts": 50,
+  "decryptable_with_stolen_key": 10,
+  "of_which_current_epoch": 10
+ },
+ "revocation": {
+  "valid_applied": true,
+  "replayed_rejected": true,
+  "forged_rejected": true,
+  "wrong_signer_rejected": true
+ },
+ "mitm_channel": {
+  "modified_frames": 200,
+  "detected": 200,
+  "devices_affected": 20,
+  "channel_alarms": 200,
+  "devices_quarantined": 0
+ },
+ "insider_valid_tag_flood": {
+  "frames": 2000,
+  "rate_per_s": 100,
+  "quarantined_after_s": 0.2200000286102295,
+  "frames_dropped": 1983,
+  "other_devices_unaffected": 19,
+  "other_devices": 19
+ },
+ "rekey_under_attack": {
+  "epochs_rolled": 5,
+  "devices": 20,
+  "legit_sent": 3600,
+  "legit_accepted": 3600,
+  "attack_frames": 7200,
+  "attack_frames_accepted": 0,
+  "old_session_frames": 20,
+  "old_session_accepted": 0,
+  "post_rekey_legit_accepted": 20,
+  "attacker_source_blocked": true
+ },
+ "edge_restart_no_false_block": {
+  "devices": 50,
+  "readmitted": 50,
+  "accepted_after": 50,
+  "honest_sources_blocked": 0
+ },
+ "benign_quarantine_resistance": {
+  "trials": 200,
+  "adversarial_frames": 131825,
+  "victim_readings": 24000,
+  "victim_readings_accepted": 24000,
+  "violations": 0
+ },
+ "post_compromise_healing": {
+  "frames_after_compromise": 30,
+  "decryptable_without_heal": 30,
+  "frames_after_compromise_with_heal": 30,
+  "decryptable_with_heal": 0,
+  "forged_heal_accepted": false,
+  "device_unaffected": true
+ },
+ "compromised_edge": {
+  "honest": {
+   "true_escalations": 85,
+   "incidents": {},
+   "first_detection_s": null,
+   "alerts_rejected_at_T3": 0,
+   "forged_by_T2": 0,
+   "attestations_withheld": 0,
+   "windows_recovered_from_history": 0
+  },
+  "honest_lossy": {
+   "true_escalations": 85,
+   "incidents": {},
+   "first_detection_s": null,
+   "alerts_rejected_at_T3": 0,
+   "forged_by_T2": 0,
+   "attestations_withheld": 4,
+   "windows_recovered_from_history": 4
+  },
+  "drop_all": {
+   "true_escalations": 85,
+   "incidents": {
+    "suppressed": 79
+   },
+   "first_detection_s": 13.0,
+   "alerts_rejected_at_T3": 0,
+   "forged_by_T2": 0,
+   "attestations_withheld": 0,
+   "windows_recovered_from_history": 0,
+   "suppressed_escalations": 83,
+   "suppressions_detected": 83,
+   "detection_latency_s_mean": 8.072289156626505,
+   "detection_latency_s_max": 13.0
+  },
+  "drop_one": {
+   "true_escalations": 85,
+   "incidents": {
+    "suppressed": 5
+   },
+   "first_detection_s": 13.0,
+   "alerts_rejected_at_T3": 0,
+   "forged_by_T2": 0,
+   "attestations_withheld": 0,
+   "windows_recovered_from_history": 0,
+   "suppressed_escalations": 6,
+   "suppressions_detected": 6,
+   "detection_latency_s_mean": 8.666666666666666,
+   "detection_latency_s_max": 12.0
+  },
+  "drop_one_hide": {
+   "true_escalations": 85,
+   "incidents": {
+    "suppressed": 5
+   },
+   "first_detection_s": 21.0,
+   "alerts_rejected_at_T3": 0,
+   "forged_by_T2": 0,
+   "attestations_withheld": 5,
+   "windows_recovered_from_history": 5,
+   "suppressed_escalations": 6,
+   "suppressions_detected": 6,
+   "detection_latency_s_mean": 16.666666666666668,
+   "detection_latency_s_max": 20.0
+  },
+  "fabricate": {
+   "true_escalations": 85,
+   "incidents": {
+    "fabricated": 4
+   },
+   "first_detection_s": 111.0,
+   "alerts_rejected_at_T3": 0,
+   "forged_by_T2": 0,
+   "attestations_withheld": 0,
+   "windows_recovered_from_history": 0,
+   "fabrications": 4,
+   "fabrications_detected": 4
+  },
+  "fabricate_hide": {
+   "true_escalations": 85,
+   "incidents": {
+    "fabricated": 4
+   },
+   "first_detection_s": 121.0,
+   "alerts_rejected_at_T3": 0,
+   "forged_by_T2": 0,
+   "attestations_withheld": 4,
+   "windows_recovered_from_history": 4,
+   "fabrications": 4,
+   "fabrications_detected": 4
+  },
+  "silent": {
+   "true_escalations": 85,
+   "incidents": {
+    "silent": 20
+   },
+   "first_detection_s": 36.0,
+   "alerts_rejected_at_T3": 0,
+   "forged_by_T2": 0,
+   "attestations_withheld": 580,
+   "windows_recovered_from_history": 0,
+   "silent_detected_after_s": 36.0
+  },
+  "drop_readings_report_low": {
+   "true_escalations": 85,
+   "incidents": {
+    "dropped": 2
+   },
+   "first_detection_s": 203.0,
+   "alerts_rejected_at_T3": 0,
+   "forged_by_T2": 0,
+   "attestations_withheld": 0,
+   "windows_recovered_from_history": 0,
+   "victim_episodes": 2,
+   "episodes_detected": 2,
+   "detection_latency_s_max": 14.0,
+   "incident_kind": [
+    "dropped"
+   ]
+  },
+  "drop_readings_claim_full": {
+   "true_escalations": 85,
+   "incidents": {
+    "suppressed": 1
+   },
+   "first_detection_s": 203.0,
+   "alerts_rejected_at_T3": 0,
+   "forged_by_T2": 0,
+   "attestations_withheld": 0,
+   "windows_recovered_from_history": 0,
+   "victim_episodes": 2,
+   "episodes_detected": 2,
+   "detection_latency_s_max": 14.0,
+   "incident_kind": [
+    "suppressed"
+   ]
+  },
+  "agg_drop": {
+   "true_escalations": 85,
+   "incidents": {
+    "suppressed": 79
+   },
+   "first_detection_s": 13.0,
+   "alerts_rejected_at_T3": 0,
+   "forged_by_T2": 0,
+   "attestations_withheld": 0,
+   "windows_recovered_from_history": 0,
+   "suppressed_escalations": 83,
+   "suppressions_detected": 83,
+   "detection_latency_s_mean": 8.072289156626505,
+   "detection_latency_s_max": 13.0
+  },
+  "agg_modify": {
+   "true_escalations": 85,
+   "incidents": {
+    "suppressed": 79
+   },
+   "first_detection_s": 13.0,
+   "alerts_rejected_at_T3": 85,
+   "forged_by_T2": 0,
+   "attestations_withheld": 0,
+   "windows_recovered_from_history": 0,
+   "suppressed_escalations": 83,
+   "suppressions_detected": 83,
+   "detection_latency_s_mean": 8.072289156626505,
+   "detection_latency_s_max": 13.0
+  },
+  "agg_forge": {
+   "true_escalations": 85,
+   "incidents": {},
+   "first_detection_s": null,
+   "alerts_rejected_at_T3": 4,
+   "forged_by_T2": 4,
+   "attestations_withheld": 0,
+   "windows_recovered_from_history": 0
+  }
+ },
+ "f2f_authentication": {
+  "valid_sessions": {
+   "attempts": 200,
+   "established": 200
+  },
+  "rogue_initiator_foreign_ta": {
+   "attempts": 100,
+   "rejected": 100
+  },
+  "rogue_responder_foreign_ta": {
+   "attempts": 100,
+   "rejected": 100
+  },
+  "self_signed_certificate": {
+   "attempts": 100,
+   "rejected": 100
+  },
+  "stolen_certificate_no_key": {
+   "attempts": 100,
+   "rejected": 100
+  },
+  "expired_certificate": {
+   "attempts": 100,
+   "rejected": 100
+  },
+  "revoked_fog_node": {
+   "attempts": 100,
+   "rejected": 100
+  },
+  "tier_violation": {
+   "attempts": 100,
+   "rejected": 100
+  },
+  "m1_replay_same_responder": {
+   "attempts": 100,
+   "rejected": 100
+  },
+  "m1_replay_after_restart": {
+   "attempts": 100,
+   "rejected": 100
+  },
+  "m2_replay_new_initiator": {
+   "attempts": 100,
+   "rejected": 100
+  },
+  "mitm_replace_ek_in_M1": {
+   "attempts": 100,
+   "rejected": 100
+  },
+  "mitm_replace_ct_in_M2": {
+   "attempts": 100,
+   "rejected": 100
+  },
+  "bit_flip_any_message": {
+   "attempts": 300,
+   "rejected": 300
+  },
+  "m3_forgery": {
+   "attempts": 100,
+   "rejected": 100
+  },
+  "hop_record_replay": {
+   "attempts": 100,
+   "rejected": 100
+  },
+  "forward_secrecy_after_key_leak": {
+   "attempts": 100,
+   "session_keys_recovered": 0
+  },
+  "message_sizes_B": {
+   "M1": 165,
+   "M2": 261,
+   "M3": 96,
+   "certificate": 113,
+   "total": 522
+  }
+ },
+ "clock_skew": {
+  "delta_t_s": 2.0,
+  "by_offset_s": {
+   "0.0": {
+    "frames": 600,
+    "accepted": 600,
+    "fraction": 1.0
+   },
+   "0.5": {
+    "frames": 600,
+    "accepted": 600,
+    "fraction": 1.0
+   },
+   "1.0": {
+    "frames": 600,
+    "accepted": 600,
+    "fraction": 1.0
+   },
+   "1.5": {
+    "frames": 600,
+    "accepted": 600,
+    "fraction": 1.0
+   },
+   "1.9": {
+    "frames": 600,
+    "accepted": 600,
+    "fraction": 1.0
+   },
+   "2.1": {
+    "frames": 600,
+    "accepted": 0,
+    "fraction": 0.0
+   },
+   "2.5": {
+    "frames": 600,
+    "accepted": 0,
+    "fraction": 0.0
+   },
+   "5.0": {
+    "frames": 600,
+    "accepted": 0,
+    "fraction": 0.0
+   }
+  }
+ },
+ "identity_binding": {
+  "mac_clone": {
+   "junk_10_per_s": {
+    "device_state": "trusted",
+    "quarantined_or_revoked": false,
+    "genuine_accepted": 120,
+    "genuine_sent": 120,
+    "channel_alarm_after_s": 0.2,
+    "ingress_blocked": false
+   },
+   "replay_10_per_s": {
+    "device_state": "trusted",
+    "quarantined_or_revoked": false,
+    "genuine_accepted": 120,
+    "genuine_sent": 120,
+    "channel_alarm_after_s": 0.2,
+    "ingress_blocked": false
+   },
+   "junk_50_per_s": {
+    "device_state": "trusted",
+    "quarantined_or_revoked": false,
+    "genuine_accepted": 120,
+    "genuine_sent": 120,
+    "channel_alarm_after_s": 0.04,
+    "ingress_blocked": false
+   },
+   "replay_50_per_s": {
+    "device_state": "trusted",
+    "quarantined_or_revoked": false,
+    "genuine_accepted": 120,
+    "genuine_sent": 120,
+    "channel_alarm_after_s": 0.04,
+    "ingress_blocked": false
+   },
+   "junk_200_per_s": {
+    "device_state": "trusted",
+    "quarantined_or_revoked": false,
+    "genuine_accepted": 120,
+    "genuine_sent": 120,
+    "channel_alarm_after_s": 0.01,
+    "ingress_blocked": false
+   },
+   "replay_200_per_s": {
+    "device_state": "trusted",
+    "quarantined_or_revoked": false,
+    "genuine_accepted": 120,
+    "genuine_sent": 120,
+    "channel_alarm_after_s": 0.01,
+    "ingress_blocked": false
+   },
+   "junk_1000_per_s": {
+    "device_state": "probation",
+    "quarantined_or_revoked": false,
+    "genuine_accepted": 0,
+    "genuine_sent": 120,
+    "channel_alarm_after_s": 0.002,
+    "ingress_blocked": false
+   },
+   "replay_1000_per_s": {
+    "device_state": "trusted",
+    "quarantined_or_revoked": false,
+    "genuine_accepted": 1,
+    "genuine_sent": 120,
+    "channel_alarm_after_s": 0.002,
+    "ingress_blocked": false
+   }
+  },
+  "ip_spoof": {
+   "genuine_accepted": 60,
+   "genuine_sent": 60,
+   "device_state": "trusted",
+   "attacker_blocked": true,
+   "copies_accepted": 0
+  },
+  "arp_mitm": {
+   "relay_own_mac": {
+    "genuine_accepted": 0,
+    "genuine_sent": 120,
+    "device_state": "probation",
+    "mitm_blocked": true,
+    "channel_alarm": false,
+    "t3_incidents": [
+     "dropped"
+    ],
+    "t3_detection_s": 12.0
+   },
+   "relay_cloned_mac": {
+    "genuine_accepted": 75,
+    "genuine_sent": 120,
+    "device_state": "trusted",
+    "mitm_blocked": false,
+    "channel_alarm": true,
+    "t3_incidents": [
+     "dropped"
+    ],
+    "t3_detection_s": 12.0
+   }
+  },
+  "ap_compromise": {
+   "label_junk_as_device": {
+    "genuine_accepted": 120,
+    "genuine_sent": 120,
+    "device_state": "trusted",
+    "quarantined_or_revoked": false,
+    "t3_incidents": [],
+    "t3_detection_s": null
+   },
+   "relabel_genuine": {
+    "genuine_accepted": 0,
+    "genuine_sent": 120,
+    "device_state": "probation",
+    "quarantined_or_revoked": false,
+    "t3_incidents": [
+     "dropped"
+    ],
+    "t3_detection_s": 12.0
+   },
+   "relabel_and_drop_attest": {
+    "genuine_accepted": 0,
+    "genuine_sent": 120,
+    "device_state": "probation",
+    "quarantined_or_revoked": false,
+    "t3_incidents": [
+     "silent"
+    ],
+    "t3_detection_s": 35.0
+   }
+  },
+  "migration": {
+   "genuine_accepted": 120,
+   "genuine_sent": 120,
+   "device_state": "trusted",
+   "attacks_rejected": {
+    "front_run_copy": 1,
+    "replayed": 1,
+    "no_key": 1
+   },
+   "attempts_each": 1,
+   "accepted_without_rebind": 0,
+   "sent_without_rebind": 10
+  },
+  "admission_front_run": {
+   "trials": 200,
+   "copy_rejected": 200,
+   "genuine_accepted": 200,
+   "session_bound_to_device": 200,
+   "duplicate_answered": 200,
+   "old_session_kept_after_replay": 200
+  },
+  "failover_rekey": {
+   "devices": 20,
+   "forged_admissions_by_revoked_edge": 20,
+   "forged_accepted": 0,
+   "readmitted": 20
+  },
+  "bqr_strong": {
+   "trials": 200,
+   "adversarial_frames": 613689,
+   "violations_quarantine_or_revoke": 0,
+   "victim_readings": 12000,
+   "victim_readings_accepted": 12000
+  },
+  "epoch_rollover_replay": {
+   "clone_10_per_s": {
+    "rollovers": 5,
+    "genuine_sent": 300,
+    "genuine_accepted": 300,
+    "replays_accepted": 0,
+    "device_state": "trusted",
+    "quarantined_or_revoked": false
+   },
+   "clone_50_per_s": {
+    "rollovers": 5,
+    "genuine_sent": 300,
+    "genuine_accepted": 300,
+    "replays_accepted": 0,
+    "device_state": "trusted",
+    "quarantined_or_revoked": false
+   },
+   "clone_200_per_s": {
+    "rollovers": 5,
+    "genuine_sent": 300,
+    "genuine_accepted": 300,
+    "replays_accepted": 0,
+    "device_state": "trusted",
+    "quarantined_or_revoked": false
+   }
+  },
+  "bqr_strong_epochs": {
+   "trials": 200,
+   "seconds_per_trial": 150,
+   "adversarial_frames": 1485844,
+   "violations_quarantine_or_revoke": 0,
+   "victim_readings": 30000,
+   "victim_readings_accepted": 30000
+  }
+ }
+}
