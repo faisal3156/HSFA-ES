@@ -1,0 +1,11 @@
+numpy
+scipy
+pandas
+matplotlib
+scikit-learn
+cryptography
+wfdb
+kaggle
+openpyxl
+xlrd
+tabulate
