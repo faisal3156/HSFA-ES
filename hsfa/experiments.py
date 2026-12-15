@@ -37,6 +37,12 @@ def _job(args):
         sch = copy.deepcopy(sch); sch.policy = kw.pop("policy")
     if "proto" in kw:
         sch = copy.deepcopy(sch); sch.proto = kw.pop("proto")
+    if "stagger" in kw:
+        sch = copy.deepcopy(sch); sch.stagger_batches = bool(kw.pop("stagger"))
+    if "alert_local" in kw:
+        sch = copy.deepcopy(sch); sch.alert_local = bool(kw.pop("alert_local"))
+    if "edge_ops" in kw:
+        sch = copy.deepcopy(sch); sch.edge_ops = tuple(kw.pop("edge_ops"))
     tag = kw.pop("tag", None)
     keep = kw.pop("keep_series", False)
     r = run(sch, N, seed, T=kw.pop("T", T), keep_series=keep, **kw)

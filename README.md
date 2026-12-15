@@ -22,6 +22,19 @@ Every number, table and figure in the paper is produced by **one notebook**, `HS
 | `proverif/*.pv` | The four ProVerif models |
 | `results/` | Raw outputs of the run reported in the paper (JSON), dataset verification report and ProVerif output |
 | `figures/` | `make_figs.py` and the result figures of the paper |
+| `results/tails_full*.json` | Full escalation-latency distribution, where the slowest alarms wait, and the staggered-batch cause test (Table 2 of the paper) |
+| `results/capacity_measured.json` | Edge capacity of the real code measured on two cores, with the simulator at host-class costs (Section 7.3) |
+| `results/capacity_all.json` | Edge capacity of HSFA-ES and the three recent schemes on real code paths, measured in one session (Table 3) |
+| `results/faults_local.json`, `results/faults_local_summary.json` | Ablation and faults with local alarms (Table 6, Section 7.6) |
+| `results/stats_local.json` | Mann–Whitney/Holm tests for local alarms (Appendix A) |
+| `results/adm_flood.json` | Admission-flood cost at the edge (Section 7.4) |
+| `results/ap_roam.json` | Compromised access point (11 behaviours), attestation during roaming and fail-over (Section 7.4) |
+| `results/device_integrity.json` | Faulty sensors and compromised devices (Section 7.4) |
+| `results/security_cost.json` | Cost of the security machinery against a bare decrypt-and-decide path, measured (Section 7.3) |
+| `results/t3_attest.json` | T3 attestation verification and audit at 10,000-100,000 devices, measured (Section 7.7) |
+| `results/alert_placement*.json` | Every scheme with local alarms; HSFA-ES at T2 and T3 (Table 3, Section 7.2) |
+| `results/clinical_matched.json` | NEWS2-4 at the alarm burden of Islam'25 and onset PPV (Section 7.7) |
+| `results/stats_supplementary.*` | All 48 statistical tests: n, means with 95% CIs, Hodges–Lehmann differences, Cliff's δ, unadjusted and Holm-adjusted p-values (Table A.1 of the paper) |
 
 ## Datasets (public, downloaded by the notebook)
 

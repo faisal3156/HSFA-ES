@@ -851,6 +851,14 @@ class CoreFog:
             for w, lvl in levels.items():
                 if w in dropped_w:
                     continue
+                if lvl >= URGENT and w not in rec and w <= upto and en.get(w, 0) == 0 and t > (w + 1) * ATT_WIN + grace:
+                    # the window is known only from a later attestation and the edge received none of its readings:
+                    # frames and attestation were lost before the edge (e.g. an access-point blackout), which is a
+                    # delivery loss, not a suppression by the edge (fabrication checks are unaffected)
+                    key = ("dropped", pid, w)
+                    if key not in self.incidents and key not in new:
+                        new.append(key)
+                    continue
                 if lvl >= URGENT and t > (w + 1) * ATT_WIN + grace:
                     ok = any(w * ATT_WIN - grace <= ta <= (w + 1) * ATT_WIN + grace and la >= URGENT for ta, la in als)
                     key = ("suppressed", pid, w)

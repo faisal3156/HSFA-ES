@@ -98,6 +98,10 @@ class Scheme:
     policy: ForwardingPolicy = field(default_factory=ForwardingPolicy)
     proto: str = "mqtt"
     summary_s: float = 60.0
+    alert_local: bool = False           # sensitivity only: alerts delivered to a clinician station on the hospital LAN
+                                       # next to the deciding fog node (instead of the clinician tier of the design)
+    stagger_batches: bool = False       # sensitivity only: spread the per-ward summary/attestation batches over
+                                       # their period instead of sending all wards at the period boundary
     session_ops_edge: tuple = ("edge_adm",)
     session_ops_dev: tuple = ("dev_adm_req",)
 
@@ -227,6 +231,17 @@ def multi_server(arr: np.ndarray, svc: np.ndarray, k: int):
         dep[i] = d
         heapq.heappush(free, d)
     return st, dep
+
+
+def tail_stats(lat_s) -> dict:
+    """Extra descriptive statistics of per-alarm escalation latency (seconds in, ms out). No random draws."""
+    x = np.asarray(lat_s, float)
+    x = x[np.isfinite(x)] * 1e3
+    if not len(x):
+        return {}
+    return {"escalation_p50_ms": float(np.median(x)), "escalation_std_ms": float(np.std(x, ddof=1)) if len(x) > 1 else 0.0,
+            "n_esc_over_10ms": int((x > 10).sum()), "n_esc_over_50ms": int((x > 50).sum()),
+            "n_esc_over_100ms": int((x > 100).sum()), "n_esc_over_1s": int((x > 1000).sum())}
 
 
 def draw(rng, key: str, n: int, factor: float) -> np.ndarray:
@@ -581,12 +596,14 @@ def upstream(sch, wl, rng, net, hw, ev, act, edge_dep, dec, size, W, n_t2, wpt2,
     ts = np.arange(warm, warm + T + 1e-9, sch.summary_s)
     if sch.forward != "all":
         for w in range(W):
-            ready.append(ts + rng.random(len(ts)) * 1e-3); nbytes.append(np.full(len(ts), SIZES["summary_per_device"] * per_ward[w] + 28))
+            off = (w / W) * sch.summary_s if sch.stagger_batches else 0.0
+            ready.append(ts + off + rng.random(len(ts)) * 1e-3); nbytes.append(np.full(len(ts), SIZES["summary_per_device"] * per_ward[w] + 28))
             kind.append(np.full(len(ts), 3)); orig.append(np.full(len(ts), -1 - w))
     if sch.attest_s > 0 and sch.tiers == "three":   # attestations: one relayed batch per ward per period
         ta = np.arange(warm, warm + T + 1e-9, sch.attest_s)
         for w in range(W):
-            ready.append(ta + rng.random(len(ta)) * 1e-3); nbytes.append(np.full(len(ta), SIZES["attest"] * per_ward[w] + 28))
+            off = (w / W) * sch.attest_s if sch.stagger_batches else 0.0
+            ready.append(ta + off + rng.random(len(ta)) * 1e-3); nbytes.append(np.full(len(ta), SIZES["attest"] * per_ward[w] + 28))
             kind.append(np.full(len(ta), 6)); orig.append(np.full(len(ta), -1 - w))
     if sch.he_window_s > 0:   # homomorphic aggregates (not used by any current scheme)
         for w in range(W):
@@ -676,6 +693,13 @@ def upstream(sch, wl, rng, net, hw, ev, act, edge_dep, dec, size, W, n_t2, wpt2,
     cloud_done[sel] = c_dep
     if clin is None:
         clin = cloud_done
+        if sch.alert_local:
+            # alert leaves the deciding node, crosses one hospital-LAN link to the ward/department station, whose
+            # verification of the alert's protection is drawn last (default runs draw nothing here)
+            k1 = kind == 1
+            loc = ready + nbytes * 8 / net.lan_bps + net.lan_prop_ms * 1e-3
+            loc = loc + np.where(k1, verify_cost(rng, sch.alert_sign, len(ready), hw.t2), 0.0)
+            clin = np.where(k1, loc, clin)
     t_gen = np.where(orig >= 0, wl["t"][np.maximum(orig, 0)], ready)
     am = (kind == 1) & meas[np.maximum(orig, 0)] & (orig >= 0)
     sm = (kind == 2) & meas[np.maximum(orig, 0)] & (orig >= 0)
@@ -685,6 +709,19 @@ def upstream(sch, wl, rng, net, hw, ev, act, edge_dep, dec, size, W, n_t2, wpt2,
         out[f"escalation_{_k}_ms"] = float(np.nanpercentile((clin - t_gen)[am], _q) * 1e3) if am.any() else np.nan
     out["escalation_max_ms"] = float(np.nanmax((clin - t_gen)[am]) * 1e3) if am.any() else np.nan
     out["n_escalations_measured"] = int(am.sum())
+    out.update(tail_stats((clin - t_gen)[am]))
+    if sch.tiers == "three" and am.any():   # urgent alerts reach the ward/department station at T2 first
+        out["escalation_t2_ms"] = float(np.nanmean((t2_dec - t_gen)[am]) * 1e3)
+        out["escalation_t2_p99_ms"] = float(np.nanpercentile((t2_dec - t_gen)[am], 99) * 1e3)
+    if sch.tiers == "three" and am.any():   # where the slowest 1% of alarms wait (no random draws)
+        _l = (clin - t_gen)[am]; _q = np.nanpercentile(_l, 99); _sl = np.nonzero(am)[0][_l >= _q]
+        out["tail_n"] = int(len(_sl))
+        out["tail_wait_t2t3_link_ms"] = float(np.nanmean(t3_arr[_sl] - t2_dep[_sl]) * 1e3)
+        out["tail_wait_t3_cpu_ms"] = float(np.nanmean(t3_dep[_sl] - t3_arr[_sl]) * 1e3)
+        out["tail_before_t3_ms"] = float(np.nanmean(t2_dep[_sl] - t_gen[_sl]) * 1e3)
+        if sch.attest_s > 0:   # share of these alarms that reach T3 within 1 s after an attestation-batch boundary
+            ph = np.mod(t3_arr[_sl] - warm, sch.attest_s)
+            out["tail_share_after_attest_batch"] = float(np.mean(ph < 1.0)) if not sch.stagger_batches else np.nan
     _el = (clin - t_gen)[am]
     for _d in (1, 10):
         out[f"esc_within_{_d}s"] = float(np.mean(np.nan_to_num(_el, nan=np.inf) <= _d)) if am.any() else np.nan
@@ -758,6 +795,7 @@ def finish_cloud(sch, wl, rng, net, hw, res, meas, arr_ap, t_tx, dev_proc, size,
         "escalation_max_ms": float(np.max((dec - wl["t"])[evm]) * 1e3) if evm.any() else np.nan,
         "n_escalations_measured": int(evm.sum()),
         "esc_within_1s": float(np.mean((dec - wl["t"])[evm] <= 1.0)) if evm.any() else np.nan,
+        **tail_stats((dec - wl["t"])[evm]),
         "esc_within_10s": float(np.mean((dec - wl["t"])[evm] <= 10.0)) if evm.any() else np.nan,
         "cloud_record_ms": float(np.mean((dec - wl["t"])[evm]) * 1e3) if evm.any() else np.nan,
         "b_escalation_transit_ms": 0.0,
